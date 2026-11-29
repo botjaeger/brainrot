@@ -1,5 +1,10 @@
 import type { ActiveFeedItem, FeedSiteAdapter } from "../core/feed-engine.js";
-import { advanceShortsPlayback, findActiveShortsVideo, isShortsPathname } from "../shared/dom.js";
+import {
+  advanceShortsPlayback,
+  findActiveShortsVideo,
+  isShortsPathname,
+  SHORTS_RENDERER_SELECTOR,
+} from "../shared/dom.js";
 import { matchesSiteHostname } from "../shared/site-host.js";
 
 export function isYouTubeShortsPathname(pathname: string): boolean {
@@ -21,7 +26,7 @@ export const youtubeShortsSiteAdapter: FeedSiteAdapter = {
 
     return {
       video,
-      key: video.closest("ytd-reel-video-renderer") ?? video,
+      key: video.closest(SHORTS_RENDERER_SELECTOR) ?? video,
     };
   },
   advancePlayback(

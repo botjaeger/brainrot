@@ -1,4 +1,9 @@
-const SHORTS_RENDERER_SELECTOR = "ytd-reel-video-renderer";
+// YouTube serves two Shorts renderers: the classic `ytd-reel-video-renderer` and,
+// since late 2026 for signed-in users, `ytd-reel-video-renderer-cow` (no
+// `is-active` attribute). Matching only the classic tag left the new layout's
+// video unbound, so it kept looping.
+const SHORTS_RENDERER_TAGS = ["ytd-reel-video-renderer", "ytd-reel-video-renderer-cow"];
+export const SHORTS_RENDERER_SELECTOR = SHORTS_RENDERER_TAGS.join(", ");
 const SHORTS_CONTAINER_SELECTORS = ["#shorts-container", "ytd-shorts"];
 const SHORTS_NEXT_BUTTON_SELECTORS = [
   "#navigation-button-down button",
@@ -7,12 +12,8 @@ const SHORTS_NEXT_BUTTON_SELECTORS = [
   "button[aria-label*='next' i]",
   "button[title*='next' i]",
 ];
-const SHORTS_VIDEO_SELECTOR = `${SHORTS_RENDERER_SELECTOR} video`;
+const SHORTS_VIDEO_SELECTOR = SHORTS_RENDERER_TAGS.map((tag) => `${tag} video`).join(", ");
 const SHORTS_MAIN_VIDEO_SELECTOR = "video.video-stream.html5-main-video";
-
-function isRendererContainer(element: Element | null): element is Element {
-  return element?.tagName.toLowerCase() === SHORTS_RENDERER_SELECTOR;
-}
 
 function isVideoElement(element: Element | null): element is HTMLVideoElement {
   return element?.tagName.toLowerCase() === "video";
@@ -249,9 +250,7 @@ export function findNextShortsContainer(
   document: Document,
   currentVideo: HTMLVideoElement,
 ): Element | null {
-  const renderers = Array.from(document.querySelectorAll(SHORTS_RENDERER_SELECTOR)).filter(
-    isRendererContainer,
-  );
+  const renderers = Array.from(document.querySelectorAll(SHORTS_RENDERER_SELECTOR));
 
   const currentContainer = currentVideo.closest(SHORTS_RENDERER_SELECTOR);
 

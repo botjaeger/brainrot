@@ -306,6 +306,31 @@ describe("startShortsEngine", () => {
     engine.stop();
   });
 
+  it("binds the live ytd-reel-video-renderer-cow layout: unloops and clicks next", () => {
+    const html = readFileSync(
+      new URL("./fixtures/shorts-cow-live.fixture.html", import.meta.url),
+      "utf8",
+    );
+    const dom = new JSDOM(html, {
+      pretendToBeVisual: true,
+      url: "https://www.youtube.com/shorts/L6eaMLdQma4",
+    });
+    const { document, Event } = dom.window;
+    const video = getVideoById(document, "ytd-reel-video-renderer-cow video");
+    const nextButton = document.querySelector<HTMLButtonElement>("#navigation-button-down button");
+    const onClick = vi.fn();
+    nextButton?.addEventListener("click", onClick);
+
+    expect(video.loop).toBe(true);
+    const engine = startShortsEngine({ document, window: dom.window });
+
+    expect(video.loop).toBe(false);
+    video.dispatchEvent(new Event("ended"));
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    engine.stop();
+  });
+
   it("does not activate on non-Shorts pages", () => {
     const dom = loadShortsDom("/watch?v=example");
     const { document, HTMLMediaElement } = dom.window;

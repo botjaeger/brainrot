@@ -23,6 +23,15 @@ export function compareVersions(left: string, right: string): number {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.1.6",
+    changes: [
+      {
+        kind: "fixed",
+        text: "YouTube Shorts advance again in YouTube's new Shorts player instead of replaying the same Short.",
+      },
+    ],
+  },
+  {
     version: "0.1.5",
     date: "2026-11-19",
     changes: [
