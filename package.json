@@ -30,6 +30,7 @@
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm test",
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "release": "node scripts/release.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "dev:site": "pnpm --filter brainrot-site dev",
     "build:site": "pnpm --filter brainrot-site build"
   },

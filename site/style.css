@@ -962,6 +962,57 @@ a:hover {
   transform: rotate(-4deg);
 }
 
+/* More from the same maker */
+.more {
+  padding-block: 0 112px;
+}
+.more-title {
+  margin-bottom: 24px;
+  font-size: clamp(30px, 3.6vw, 44px);
+  letter-spacing: -0.035em;
+}
+.more-card {
+  padding: 32px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+}
+.more-card > img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+.more-copy {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.more-copy h3 {
+  font-size: 28px;
+  line-height: 1.1;
+}
+.more-copy p {
+  margin: 0;
+  max-width: 40em;
+  color: var(--ink-2);
+}
+.more-copy .more-tag {
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+.more-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
 /* Footer */
 .footer {
   border-top: 1px solid var(--line);
@@ -1075,8 +1126,12 @@ a:hover {
   .get .wrap {
     padding-block: 72px;
   }
-  .final {
+  .final,
+  .more {
     padding-block: 0 72px;
+  }
+  .more-card {
+    padding: 24px;
   }
   .step-n {
     font-size: 56px;

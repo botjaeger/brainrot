@@ -7,7 +7,7 @@ Visual rules for Brainrot's two surfaces. Code is the source of truth: when a va
 | Extension pages (popup, "What's new") | `src/popup/popup-template.ts`, `src/changelog/changelog-template.ts` | `THEME_TOKENS_CSS` in `src/shared/page-html.ts` |
 | Website (landing, privacy, terms) | `site/*.html`, `site/style.css` | `:root` in `site/style.css` |
 
-Both share the brand: a warm yellow accent on a near-black ink, the mascot (`assets/mascot.png`), and short, plain copy.
+Both share the brand: a warm yellow accent on a near-black ink and short, plain copy. The logo is the Hypnobrow mark: a gold tile, one heavy ink brow over half-shut eyes with spiral pupils. Its source is `assets/icon.svg`; `pnpm icons` renders the extension icons (`assets/icon-{16,32,48,128}.png`), the Chrome Web Store icon (`assets/store-icon-128.png`, 96 px artwork in 16 px padding) and the site's copies (`site/icon-32.png`, `site/logo.svg`). The popup and "What's new" pages still show the mascot (`assets/mascot.png`).
 
 ## Voice
 
@@ -59,7 +59,7 @@ Cream, yellow and charcoal, with a bold grotesque display face.
 
 - Type: `--display` Bricolage Grotesque (800, tight tracking) for headings; `--body` Schibsted Grotesk for text, 17px/1.55. Both self-hosted via `@fontsource-variable`; never add a font CDN.
 - Layout: content width `--wrap` 1200px with 24px side padding. Radius `--radius` 24px for cards, 999px for buttons and pills.
-- Landing sections, in order: hero (the YouTube recording in a phone frame, the popup's Brainrot mode card, the Hands free sticker), the Works on strip, three numbered steps, the recordings band (one per supported site, 9:14 frames), What it does (a replica of the popup beside the four features), Get Brainrot (one card per browser), questions with the Privacy and Open source cards, the final call to action.
+- Landing sections, in order: hero (the YouTube recording in a phone frame, the popup's Brainrot mode card, the Hands free sticker), the Works on strip, three numbered steps, the recordings band (one per supported site, 9:14 frames), What it does (a replica of the popup beside the four features), Get Brainrot (one card per browser), questions with the Privacy and Open source cards, the final call to action, then "Like our work?" with a card for Lurk (`site/lurk.svg`, a copy of botjaeger/lurk's `icons/icon.svg`).
 - The popup replica uses the extension's light tokens (`THEME_TOKENS_CSS`), not the website's; its counts are example numbers.
 - Legal pages: a yellow "short version" box, then an "On this page" list beside a 760px text column; each `h2` sits in a `section` with an id the list links to.
 - Buttons: `.btn-accent` (yellow) for the primary install action, `.btn-ink` for secondary, `.link-cta` for text links. The primary button targets the visitor's browser (`data-cta="primary"`), the secondary the other; the Get Brainrot cards keep their own store (`data-store`) (`main.ts`).

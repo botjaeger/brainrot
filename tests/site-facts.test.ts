@@ -126,10 +126,18 @@ describe("site pages", () => {
   });
 
   it("keeps the site's copies of shared icons identical to assets/", () => {
-    for (const file of ["icon-32.png", "safari.svg", "chrome.svg", "firefox.svg"]) {
-      const site = readFileSync(new URL(`../site/${file}`, import.meta.url));
-      const shared = readFileSync(new URL(`../assets/${file}`, import.meta.url));
-      expect(site.equals(shared), `site/${file} matches assets/${file}`).toBe(true);
+    // site/logo.svg is the site's name for assets/icon.svg; `pnpm icons` writes both copies.
+    const pairs = [
+      ["icon-32.png", "icon-32.png"],
+      ["logo.svg", "icon.svg"],
+      ["safari.svg", "safari.svg"],
+      ["chrome.svg", "chrome.svg"],
+      ["firefox.svg", "firefox.svg"],
+    ];
+    for (const [siteFile, assetFile] of pairs) {
+      const site = readFileSync(new URL(`../site/${siteFile}`, import.meta.url));
+      const shared = readFileSync(new URL(`../assets/${assetFile}`, import.meta.url));
+      expect(site.equals(shared), `site/${siteFile} matches assets/${assetFile}`).toBe(true);
     }
   });
 
