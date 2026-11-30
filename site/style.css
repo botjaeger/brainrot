@@ -1147,6 +1147,16 @@ a:hover {
   }
 }
 
+/* 200% zoom on a phone (about 195 CSS px): the Lurk button's label wraps; a pill would turn into a blob. */
+@media (max-width: 300px) {
+  .more-card {
+    padding: 20px;
+  }
+  .more-links .btn {
+    border-radius: 16px;
+  }
+}
+
 /* Legal pages (privacy.html, terms.html) */
 .doc {
   padding-block: 56px 112px;
