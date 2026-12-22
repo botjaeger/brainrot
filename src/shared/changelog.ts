@@ -23,6 +23,15 @@ export function compareVersions(left: string, right: string): number {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.1.8",
+    changes: [
+      {
+        kind: "fixed",
+        text: "The popup and this page show the new logo instead of the old one.",
+      },
+    ],
+  },
+  {
     version: "0.1.7",
     date: "2026-11-30",
     changes: [

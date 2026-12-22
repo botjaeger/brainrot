@@ -279,7 +279,7 @@ ${REDUCED_MOTION_CSS}    </style>
   <body>
     <main class="page">
       <header class="masthead">
-        <img src="../assets/mascot.png" alt="" />
+        <img src="../assets/icon.svg" alt="" />
         <div>
           <p class="eyebrow">${escapeHtml(APP_NAME)} v${escapeHtml(version)}</p>
           <h1>What's new</h1>

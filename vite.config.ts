@@ -39,10 +39,9 @@ function manifestPlugin(): Plugin {
       }
       this.emitFile({
         type: "asset",
-        fileName: "assets/mascot.png",
-        // The pages draw it at 72px at most; 160px covers 2x screens. The full-size
-        // assets/mascot.png is for the README.
-        source: readFileSync(resolve(rootDir, "assets/mascot-160.png")),
+        // The logo on the popup and "What's new" pages.
+        fileName: "assets/icon.svg",
+        source: readFileSync(resolve(rootDir, "assets/icon.svg")),
       });
     },
   };

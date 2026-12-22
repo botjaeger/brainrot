@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/mascot.png" alt="Brainrot mascot: a yellow brain holding a phone" width="200" />
+  <img src="assets/icon.svg" alt="The Brainrot logo: half-shut, hypnotised eyes under one heavy brow" width="128" />
 </p>
 
 # Brainrot - Auto Scroll for Shorts & Reels

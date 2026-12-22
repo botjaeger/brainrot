@@ -113,9 +113,9 @@ export function createPopupHtml({ version }: { version: string }): string {
         letter-spacing: -0.03em;
       }
 
-      .logo-mascot {
-        width: 56px;
-        height: 56px;
+      .logo-mark {
+        width: 40px;
+        height: 40px;
       }
 
       /* Version doubles as the changelog link. */
@@ -559,7 +559,7 @@ ${REDUCED_MOTION_CSS}    </style>
     <main>
     <div class="header">
       <div class="logo">
-        <img class="logo-mascot" src="../assets/mascot.png" alt="" />
+        <img class="logo-mark" src="../assets/icon.svg" alt="" />
         <span>${APP_NAME}</span>
         <button class="version" id="changelog-link" type="button" title="What's new" aria-label="What's new in v${escapeHtml(version)}">v${escapeHtml(version)}<span class="new-dot"></span></button>
       </div>

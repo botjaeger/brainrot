@@ -54,6 +54,20 @@ describe("browser packaging", () => {
     }
   });
 
+  it("ships every image the pages reference, and the current logo", () => {
+    for (const packageName of ["chromium", "firefox"]) {
+      for (const page of ["popup", "changelog"]) {
+        const dir = join(distDir, packageName, page);
+        const html = readFileSync(join(dir, "index.html"), "utf8");
+        const sources = [...html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);
+        expect(sources, `${packageName}/${page}`).toContain("../assets/icon.svg");
+        for (const source of sources) {
+          expect(existsSync(join(dir, source)), `${packageName}/${page}: ${source}`).toBe(true);
+        }
+      }
+    }
+  });
+
   it("writes self-contained Chromium and Firefox package roots", () => {
     expect(existsSync(join(distDir, "chromium", "manifest.json"))).toBe(true);
     expect(existsSync(join(distDir, "firefox", "manifest.json"))).toBe(true);

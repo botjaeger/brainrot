@@ -7,7 +7,7 @@ Visual rules for Brainrot's two surfaces. Code is the source of truth: when a va
 | Extension pages (popup, "What's new") | `src/popup/popup-template.ts`, `src/changelog/changelog-template.ts` | `THEME_TOKENS_CSS` in `src/shared/page-html.ts` |
 | Website (landing, privacy, terms) | `site/*.html`, `site/style.css` | `:root` in `site/style.css` |
 
-Both share the brand: a warm yellow accent on a near-black ink and short, plain copy. The logo is the Hypnobrow mark: a gold tile, one heavy ink brow over half-shut eyes with spiral pupils. Its source is `assets/icon.svg`; `pnpm icons` renders the extension icons (`assets/icon-{16,32,48,128}.png`), the Chrome Web Store icon (`assets/store-icon-128.png`, 96 px artwork in 16 px padding) and the site's copies (`site/icon-32.png`, `site/logo.svg`). The popup and "What's new" pages still show the mascot (`assets/mascot.png`).
+Both share the brand: a warm yellow accent on a near-black ink and short, plain copy. The logo is the Hypnobrow mark: a gold tile, one heavy ink brow over half-shut eyes with spiral pupils. Its source is `assets/icon.svg`; `pnpm icons` renders the extension icons (`assets/icon-{16,32,48,128}.png`), the Chrome Web Store icon (`assets/store-icon-128.png`, 96 px artwork in 16 px padding) and the site's copies (`site/icon-32.png`, `site/logo.svg`). The popup (40px) and "What's new" (72px) pages show `assets/icon.svg` itself.
 
 ## Voice
 
