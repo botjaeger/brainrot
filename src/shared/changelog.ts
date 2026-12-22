@@ -24,6 +24,7 @@ export function compareVersions(left: string, right: string): number {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     version: "0.1.8",
+    date: "2026-12-22",
     changes: [
       {
         kind: "fixed",
