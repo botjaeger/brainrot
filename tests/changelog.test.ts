@@ -48,7 +48,27 @@ describe("createChangelogHtml", () => {
     expect(doc.querySelector(".is-installed time")?.textContent).toBe("Jul 28, 2026");
   });
 
-  it("labels each change by kind and escapes note text", () => {
+  it("folds every version past the newest four away, without losing one", () => {
+    const entries = [6, 5, 4, 3, 2, 1].map((n) => ({
+      version: `1.0.${n}`,
+      date: "2026-01-02",
+      changes: [{ kind: "new" as const, text: "x" }],
+    }));
+    const listed = (doc: Document, scope: string) =>
+      [...doc.querySelectorAll(`${scope} [data-release]`)].map((el) =>
+        el.getAttribute("data-release"),
+      );
+
+    const doc = render("1.0.6", entries);
+    expect(listed(doc, "main > ol")).toEqual(["1.0.6", "1.0.5", "1.0.4", "1.0.3"]);
+    expect(listed(doc, "details")).toEqual(["1.0.2", "1.0.1"]);
+    expect(doc.querySelector("summary span")?.textContent).toBe("1.0.1 to 1.0.2");
+
+    expect(render("1.0.5", entries).querySelector("summary span")?.textContent).toBe("1.0.1");
+    expect(render("1.0.4", entries).querySelector("details")).toBeNull();
+  });
+
+  it("groups the changes by kind and escapes note text", () => {
     const doc = render("1.0.0", [
       {
         version: "1.0.0",
@@ -56,13 +76,19 @@ describe("createChangelogHtml", () => {
         changes: [
           { kind: "new", text: "<b>bold</b> & more" },
           { kind: "fixed", text: "A fix" },
+          { kind: "improved", text: "Better" },
+          { kind: "new", text: "More new" },
         ],
       },
     ]);
 
-    const changes = [...doc.querySelectorAll(".change")];
-    expect(changes.map((el) => el.querySelector(".kind")?.textContent)).toEqual(["New", "Fixed"]);
-    expect(changes[0].querySelector(".change-text")?.textContent).toBe("<b>bold</b> & more");
-    expect(changes[0].querySelector("b")).toBeNull();
+    const kinds = [...doc.querySelectorAll(".kind")];
+    expect(kinds.map((el) => el.textContent)).toEqual(["New", "Improved", "Fixed"]);
+    expect(
+      kinds.map((el) =>
+        [...el.nextElementSibling!.querySelectorAll(".change")].map((change) => change.textContent),
+      ),
+    ).toEqual([["<b>bold</b> & more", "More new"], ["Better"], ["A fix"]]);
+    expect(doc.querySelector(".change b")).toBeNull();
   });
 });

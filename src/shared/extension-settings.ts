@@ -4,7 +4,8 @@ export interface ExtensionSettings {
   scrollStats: Record<string, number>;
   todayDate: string;
   todayStats: Record<string, number>;
-  theme: "light" | "dark";
+  /** "auto" follows the system setting. */
+  theme: "auto" | "light" | "dark";
   /** Version whose changelog the user has seen; the popup flags newer ones.
    *  Also written by src/background/index.ts on install. */
   changelogSeenVersion: string;
@@ -26,7 +27,7 @@ export const DEFAULT_EXTENSION_SETTINGS: ExtensionSettings = {
     tiktok: 0,
     "youtube-shorts": 0,
   },
-  theme: "light",
+  theme: "auto",
   changelogSeenVersion: "",
 };
 
@@ -113,7 +114,7 @@ function normalizeSettings(snapshot: StorageSnapshot = {}): ExtensionSettings {
         : DEFAULT_EXTENSION_SETTINGS.todayDate,
     todayStats: normalizeCounts(snapshot.todayStats, DEFAULT_EXTENSION_SETTINGS.todayStats),
     theme:
-      snapshot.theme === "light" || snapshot.theme === "dark"
+      snapshot.theme === "auto" || snapshot.theme === "light" || snapshot.theme === "dark"
         ? snapshot.theme
         : DEFAULT_EXTENSION_SETTINGS.theme,
     changelogSeenVersion:

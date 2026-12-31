@@ -6,8 +6,6 @@ import {
 import type { SupportedSiteStatus } from "./site-status.js";
 import { openExtensionPage, readActiveSupportedSite, reloadActiveTab } from "./site-status.js";
 
-const RESET_CONFIRM_MS = 4000;
-
 /** A count with the reader's digit grouping: 1234567 reads as "1,234,567". */
 function formatCount(count: number): string {
   return count.toLocaleString();
@@ -42,29 +40,23 @@ function renderExtensionState(
   const version = document.documentElement.dataset.version;
   const changelogUnseen = settings.changelogSeenVersion !== version;
   document.documentElement.dataset.changelogUnseen = String(changelogUnseen);
-  // The dot is visual only; say it to screen readers too.
+  // The aria-label replaces the visible text, so the badge must be in it.
   document
     .querySelector("#changelog-link")
     ?.setAttribute("aria-label", `What's new in v${version}${changelogUnseen ? " (unread)" : ""}`);
 
-  document
-    .querySelector("#theme-toggle")
-    ?.setAttribute(
-      "aria-label",
-      settings.theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
-    );
+  for (const choice of document.querySelectorAll<HTMLElement>("[data-theme-choice]")) {
+    choice.setAttribute("aria-pressed", String(choice.dataset.themeChoice === settings.theme));
+  }
 
-  // Rendered only after the tab lookup settled, so null means it failed:
-  // say what to do rather than "Checking" forever.
+  // Null means the tab lookup failed: offer the feeds, as on any other page.
   const supported = siteState?.supported === true;
   document.documentElement.dataset.siteSupported = String(supported);
-  statusChip.textContent = supported
-    ? `${siteState.label} detected`
-    : "Go to a supported feed to activate Brainrot mode";
+  statusChip.textContent = supported ? `${siteState.label} detected` : "";
 
   statusCopy.textContent = settings.enabled
     ? "No taps. No swipes. Just watch."
-    : "Auto scroll paused.";
+    : "Off. You do the scrolling.";
 
   // Update Stats counts
   // Walk the page's own rows, never selectors built from stored keys.
@@ -81,8 +73,16 @@ function renderExtensionState(
   const todaySpan = document.querySelector("[data-today-count]");
   const todayCopy = document.querySelector("[data-today-copy]");
   const allTimeTotal = Object.values(settings.scrollStats ?? {}).reduce((sum, n) => sum + n, 0);
-  const hint = document.querySelector("#first-run-hint");
-  if (hint) hint.classList.toggle("hidden", allTimeTotal > 0);
+  const totalSpan = document.querySelector("[data-total-count]");
+  if (totalSpan) totalSpan.textContent = formatCount(allTimeTotal);
+  document.documentElement.dataset.hasStats = String(allTimeTotal > 0);
+  const feedsHeading = document.querySelector("[data-feeds-heading]");
+  if (feedsHeading) {
+    feedsHeading.textContent =
+      allTimeTotal > 0
+        ? "This tab isn't a feed. Open one:"
+        : "Try it: open a feed and let a video play to the end.";
+  }
 
   if (todayTotal === 0) {
     if (todaySpan) todaySpan.textContent = "";
@@ -121,19 +121,30 @@ export async function mountPopup({
   openPage = openExtensionPage,
 }: PopupMountEnvironment): Promise<void> {
   const enabledToggle = getRequiredElement<HTMLInputElement>(document, "#enabled-toggle");
-  const themeToggle = getRequiredElement<HTMLElement>(document, "#theme-toggle");
 
   const statusChip = getRequiredElement<HTMLElement>(document, "[data-status-chip]");
   const statusCopy = getRequiredElement<HTMLElement>(document, "[data-status-copy]");
   const statsRows = Array.from(document.querySelectorAll<HTMLElement>("[data-site-stats]"));
   const statsToggle = getRequiredElement<HTMLElement>(document, "#stats-toggle");
   const statsList = getRequiredElement<HTMLElement>(document, "#stats-list");
+  const resetButton = getRequiredElement<HTMLElement>(document, "#reset-stats");
+  const resetConfirm = getRequiredElement<HTMLElement>(document, "#reset-confirm");
+  const resetCancel = getRequiredElement<HTMLElement>(document, "#reset-cancel");
+  const resetAccept = getRequiredElement<HTMLElement>(document, "#reset-accept");
+
+  const askReset = (asking: boolean): void => {
+    resetButton.hidden = asking;
+    resetConfirm.hidden = !asking;
+  };
+  const openStats = (open: boolean): void => {
+    statsToggle.setAttribute("aria-expanded", String(open));
+    statsList.hidden = !open;
+    askReset(false);
+  };
   statsToggle.addEventListener("click", () => {
-    const isOpen = document.documentElement.dataset.statsOpen === "true";
-    const nextOpen = !isOpen;
-    document.documentElement.dataset.statsOpen = String(nextOpen);
-    statsToggle.setAttribute("aria-expanded", String(nextOpen));
-    statsList.toggleAttribute("inert", !nextOpen);
+    openStats(statsList.hidden);
+    // Off a feed the popup is taller than the 600px browsers allow, so show the opened rows.
+    if (!statsList.hidden) statsList.scrollIntoView?.({ block: "nearest" });
   });
 
   const [initialSettings, activeSite] = await Promise.all([
@@ -174,11 +185,18 @@ export async function mountPopup({
     void commitSettings({ enabled: !currentSettings.enabled });
   });
 
-  themeToggle.addEventListener("click", () => {
-    void commitSettings({
-      theme: currentSettings.theme === "light" ? "dark" : "light",
+  for (const choice of document.querySelectorAll<HTMLElement>("[data-theme-choice]")) {
+    choice.addEventListener("click", () => {
+      void commitSettings({ theme: choice.dataset.themeChoice as ExtensionSettings["theme"] });
     });
-  });
+  }
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-feed-link]")) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      void openPage(link.href, document.baseURI).catch(() => undefined);
+    });
+  }
 
   const changelogLink = document.querySelector<HTMLElement>("#changelog-link");
   changelogLink?.addEventListener("click", () => {
@@ -194,27 +212,20 @@ export async function mountPopup({
     void reloadActiveTab().catch(() => undefined);
   });
 
-  // Wiping every count is not undoable, so the first click only arms it.
-  const resetBtn = document.querySelector<HTMLElement>("#reset-stats");
-  const resetLabel = resetBtn?.textContent ?? "";
-  let resetDisarmTimer: ReturnType<typeof setTimeout> | null = null;
-  const disarmReset = (): void => {
-    if (resetDisarmTimer !== null) clearTimeout(resetDisarmTimer);
-    resetDisarmTimer = null;
-    if (!resetBtn) return;
-    delete resetBtn.dataset.confirming;
-    resetBtn.textContent = resetLabel;
-  };
-  resetBtn?.addEventListener("blur", disarmReset);
-  resetBtn?.addEventListener("click", () => {
-    if (resetBtn.dataset.confirming !== "true") {
-      resetBtn.dataset.confirming = "true";
-      resetBtn.textContent = "Click again to reset all stats";
-      resetDisarmTimer = setTimeout(disarmReset, RESET_CONFIRM_MS);
-      return;
-    }
-
-    disarmReset();
+  // Wiping every count is not undoable, so the button only asks. Focus follows the
+  // controls that appear and disappear.
+  resetButton.addEventListener("click", () => {
+    askReset(true);
+    resetConfirm.scrollIntoView?.({ block: "nearest" });
+    resetCancel.focus();
+  });
+  resetCancel.addEventListener("click", () => {
+    askReset(false);
+    resetButton.focus();
+  });
+  resetAccept.addEventListener("click", () => {
+    openStats(false);
+    enabledToggle.focus();
     void commitSettings({
       scrollStats: DEFAULT_EXTENSION_SETTINGS.scrollStats,
       todayDate: DEFAULT_EXTENSION_SETTINGS.todayDate,

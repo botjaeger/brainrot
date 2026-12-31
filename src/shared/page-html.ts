@@ -1,51 +1,51 @@
 // Build-time helpers shared by the extension pages generated as HTML strings
-// (popup, changelog). `data-theme` on <html> selects the dark token set.
+// (popup, changelog). `data-theme` on <html> is the stored setting: "light", "dark",
+// or "auto", which follows the system.
+const DARK_TOKENS = `
+        --bg: #121212;
+        --group: #1f1f1f;
+        --line: rgba(255, 255, 255, 0.11);
+        --ink: #f0f0f0;
+        --muted: #a3a3a3;
+        --accent-ink: #ffc20a;
+        --danger-ink: #ff7a75;
+        --fill: rgba(255, 255, 255, 0.12);
+        --press: rgba(255, 255, 255, 0.2);
+        --segment: #4a4a4a;
+        color-scheme: dark;`;
+
 export const THEME_TOKENS_CSS = `
       :root {
         --bg: #fcfcf9;
-        --card-bg: #f5f5f2;
-        --hero-bg: #ffc107;
-        --hero-text: #2b2100;
+        --group: #f2f2ed;
+        --line: rgba(0, 0, 0, 0.09);
         --ink: #1a1a1a;
-        --muted: #6e6e6e;
+        --muted: #646464;
         /* Accent as text or outline: gold fails contrast on the light ground. */
         --accent-ink: #5c4b18;
-        --hero-subtext: #3a2d00;
         --danger-ink: #c62828;
-        --switch-track: #1a1a1a;
-        --switch-thumb: #ffffff;
-        --status-pill-bg: rgba(0, 0, 0, 0.05);
-        --stats-row-bg: var(--card-bg);
-        --stats-row-active-bg: #fefcf3;
-        --stats-row-active-border: rgba(255, 193, 7, 0.5);
-        --stats-glow: none;
-        --hero-glow: 0 8px 24px rgba(255, 193, 7, 0.15);
-        --danger-glow: 0 0 12px rgba(229, 57, 53, 0.4);
+        --fill: rgba(0, 0, 0, 0.08);
+        --press: rgba(0, 0, 0, 0.14);
+        --segment: #ffffff;
+        color-scheme: light;
 
-        --font-main: "Segoe UI", "Segoe UI Variable", system-ui, -apple-system, sans-serif;
-        --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        /* On the gold, the same in both themes. */
+        --hero-bg: #ffc20a;
+        --hero-text: #1a1400;
+        --hero-fill: rgba(26, 20, 0, 0.12);
+        --hero-press: rgba(26, 20, 0, 0.22);
+        --switch-thumb: #ffffff;
+        --segment-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+
+        --font-main: system-ui, -apple-system, "Segoe UI", sans-serif;
       }
 
-      :root[data-theme="dark"] {
-        --bg: #121212;
-        --card-bg: #1a1a1a;
-        --hero-bg: #ffc20a;
-        --hero-text: #1a1a1a;
-        --ink: #f0f0f0;
-        --muted: #949494;
-        --accent-ink: #ffc20a;
-        --hero-subtext: #3a2d00;
-        --danger-ink: #ff7a75;
-        --switch-track: #2a2a2a;
-        --switch-thumb: #f0f0f0;
-        --status-pill-bg: rgba(0, 0, 0, 0.1);
-        --stats-row-bg: #1a1a1a;
-        --stats-row-active-bg: #1a1a1a;
-        --stats-row-active-border: rgba(255, 194, 10, 0.4);
-        --stats-glow: 0 0 15px rgba(255, 194, 10, 0.25);
-        --hero-glow: 0 0 30px rgba(255, 194, 10, 0.3);
-        --danger-glow: 0 0 12px rgba(229, 57, 53, 0.4);
-        --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      :root[data-theme="dark"] {${DARK_TOKENS}
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root[data-theme="auto"] {${DARK_TOKENS}
+        }
       }
 `;
 

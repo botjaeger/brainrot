@@ -1,84 +1,72 @@
 import { APP_NAME } from "../shared/brand.js";
 import { escapeHtml, REDUCED_MOTION_CSS, THEME_TOKENS_CSS } from "../shared/page-html.js";
 
-const iconSunSvg = `
-  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="5"/>
-    <line x1="12" y1="1" x2="12" y2="3"/>
-    <line x1="12" y1="21" x2="12" y2="23"/>
-    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-    <line x1="1" y1="12" x2="3" y2="12"/>
-    <line x1="21" y1="12" x2="23" y2="12"/>
-    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-  </svg>
-`.trim();
+function strokeIcon(body: string, size: number, width = 2.4, className = ""): string {
+  return `<svg${className ? ` class="${className}"` : ""} aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+}
 
-const iconMoonSvg = `
-  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-  </svg>
-`.trim();
+const CHECK = '<path d="M20 6 9 17l-5-5"/>';
+const CHEVRON = '<path d="m9 6 6 6-6 6"/>';
+const OPEN_OUT = '<path d="M7 17 17 7M8 7h9v9"/>';
+const RELOAD =
+  '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>';
 
-const iconTikTok = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="6" cy="18" r="3"/>
-    <path d="M9 18V5l12-2"/>
-  </svg>
-`.trim();
+// The icons are our own drawings, never the sites' logos (DESIGN.md).
+const SITES = [
+  {
+    key: "tiktok",
+    label: "TikTok",
+    url: "https://www.tiktok.com/foryou",
+    icon: "M20 4.2V16a3.5 3 0 1 1-2-2.71V8.3l-8 1.7v8a3.5 3 0 1 1-2-2.71V6.1a1.5 1.5 0 0 1 1.2-1.47l9-1.9A1.5 1.5 0 0 1 20 4.2z",
+  },
+  {
+    key: "youtube-shorts",
+    label: "YouTube Shorts",
+    url: "https://www.youtube.com/shorts",
+    icon: "M9 2h6a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4zM9.5 8.4v7.2a.8.8 0 0 0 1.23.67l5.6-3.6a.8.8 0 0 0 0-1.34l-5.6-3.6a.8.8 0 0 0-1.23.67z",
+  },
+  {
+    key: "facebook-reels",
+    label: "Facebook Reels",
+    url: "https://www.facebook.com/reel",
+    icon: "M9 3.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM9 13c4.2 0 7.5 2.7 7.5 6.2a1.3 1.3 0 0 1-1.3 1.3H2.8a1.3 1.3 0 0 1-1.3-1.3C1.5 15.7 4.8 13 9 13zM15.2 5.1a3.3 3.3 0 1 1 0 5.8 6 6 0 0 0 0-5.8zM16.6 12.9c3.5.1 6 2.5 6 5.5a1.2 1.2 0 0 1-1.2 1.2h-2.9c.2-2.7-.6-5-1.9-6.7z",
+  },
+  {
+    key: "instagram-reels",
+    label: "Instagram Reels",
+    url: "https://www.instagram.com/reels/",
+    icon: "M9.3 3.5h5.4a2 2 0 0 1 1.7.95L17.3 6H19a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h1.7l.9-1.55a2 2 0 0 1 1.7-.95zM12 8.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zM12 10.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z",
+  },
+] as const;
 
-const iconYouTube = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/>
-    <path d="m10 15 5-3-5-3z"/>
-  </svg>
-`.trim();
+function siteIcon(path: string): string {
+  return `<svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="${path}"/></svg>`;
+}
 
-const iconFacebook = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-  </svg>
-`.trim();
+const feedLinks = SITES.map(
+  (site) => `
+          <li><a class="row" data-feed-link href="${site.url}" target="_blank" rel="noopener">${siteIcon(site.icon)}<b>${site.label}</b><span class="end">${strokeIcon(OPEN_OUT, 14)}</span></a></li>`,
+).join("");
 
-const iconInstagram = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-  </svg>
-`.trim();
-
-const iconCheckSvg = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="20 6 9 17 4 12"/>
-  </svg>
-`.trim();
-
-const iconArrowUpSvg = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="18 15 12 9 6 15"/>
-  </svg>
-`.trim();
-
-const iconRefreshSvg = `
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
-    <path d="M21 3v5h-5"/>
-  </svg>
-`.trim();
+const statsRows = SITES.map(
+  (site) => `
+            <li class="row" data-site-stats="${site.key}">${siteIcon(site.icon)}<span>${site.label}</span><span class="badge active-badge">Active now</span><span class="end" data-count="${site.key}">0</span></li>`,
+).join("");
 
 export function createPopupHtml({ version }: { version: string }): string {
   return `<!doctype html>
-<html lang="en" data-enabled="true" data-theme="light" data-stats-open="false" data-version="${escapeHtml(version)}">
+<html lang="en" data-enabled="true" data-theme="auto" data-site-supported="false" data-has-stats="false" data-version="${escapeHtml(version)}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(APP_NAME)}</title>
     <style>${THEME_TOKENS_CSS}
-
       * {
         box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
       }
 
       body {
@@ -86,446 +74,175 @@ export function createPopupHtml({ version }: { version: string }): string {
         width: 400px;
         max-width: 100%;
         min-width: 320px;
+        /* Browsers cut a popup at 600px. */
         max-height: 600px;
         overflow-y: auto;
+        padding: 16px;
         background: var(--bg);
         color: var(--ink);
-        font-family: var(--font-main);
+        font: 400 13px/18px var(--font-main);
         -webkit-font-smoothing: antialiased;
-        padding: 16px;
+      }
+
+      main,
+      .section {
+        display: flex;
+        flex-direction: column;
+      }
+
+      main {
+        gap: 12px;
+      }
+
+      .section {
+        gap: 6px;
+      }
+
+      h1, h2, p, ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
       }
 
       /* Header */
       .header {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        margin-bottom: 24px;
-        padding: 0 4px;
-      }
-
-      .logo {
-        display: flex;
-        align-items: center;
         gap: 8px;
-        font-size: 22px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
+        min-height: 36px;
       }
 
-      .logo-mark {
-        width: 40px;
-        height: 40px;
+      .header img {
+        width: 32px;
+        height: 32px;
       }
 
-      /* Version doubles as the changelog link. */
-      .version {
-        position: relative;
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: 500;
-        color: var(--muted);
-        margin: 4px 0 0 4px;
-        min-height: 24px;
-        padding: 3px 8px;
-        background: none;
-        border: none;
-        border-radius: 999px;
-        cursor: pointer;
-        transition: background 0.2s, color 0.2s;
-      }
-
-      .version:hover {
-        background: var(--card-bg);
-        color: var(--ink);
-      }
-
-      .new-dot {
-        display: none;
-        position: absolute;
-        top: 1px;
-        right: 1px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--accent-ink);
-        box-shadow: 0 0 0 2px var(--bg);
-      }
-
-      [data-changelog-unseen="true"] .new-dot {
-        display: block;
-      }
-
-      .theme-toggle {
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: var(--muted);
-        border-radius: 50%;
-        transition: .2s;
-        border: 1px solid transparent;
-        background: none;
-        padding: 0;
-      }
-
-      .theme-toggle:hover {
-        background: var(--card-bg);
-        color: var(--ink);
-      }
-
-      .theme-toggle svg {
-        width: 22px;
-        height: 22px;
-      }
-
-      .icon-moon { display: none; }
-      :root[data-theme="dark"] .icon-sun { display: none; }
-      :root[data-theme="dark"] .icon-moon { display: block; }
-
-      /* Hero Control */
-      .hero {
-        background: var(--hero-bg);
-        border-radius: 32px;
-        padding: 24px;
-        margin-bottom: 32px;
-        color: var(--hero-text);
-        position: relative;
-        box-shadow: var(--hero-glow);
-        transition: transform 0.15s ease;
-        cursor: pointer;
-        user-select: none;
-      }
-
-      .hero:active {
-        transform: scale(0.98);
-      }
-
-      .hero-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 20px;
-      }
-
-      .hero-title {
-        margin: 0;
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.1;
-      }
-
-      .hero-subtitle {
-        margin: 4px 0 0;
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--hero-subtext);
-      }
-
-      /* Switch */
-      .switch {
-        position: relative;
-        width: 64px;
-        height: 36px;
-        flex: none;
-      }
-
-      .switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-      }
-
-      .track {
-        position: absolute;
-        cursor: pointer;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background-color: var(--switch-track);
-        transition: .3s;
-        border-radius: 34px;
-      }
-
-      .thumb {
-        position: absolute;
-        content: "";
-        height: 28px;
-        width: 28px;
-        left: 4px;
-        bottom: 4px;
-        background-color: var(--switch-thumb);
-        transition: .3s;
-        border-radius: 50%;
-      }
-
-      input:checked + .track .thumb {
-        transform: translateX(28px);
-      }
-
-      /* Detection Pill */
-      .detection-pill {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: var(--status-pill-bg);
-        border-radius: 999px;
-        padding: 8px 16px;
-        font-size: 13px;
-        font-weight: 700;
-      }
-
-      .check-icon {
-        width: 16px;
-        height: 16px;
-        min-width: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--hero-text);
-        color: var(--hero-bg);
-        border-radius: 50%;
-      }
-
-      [data-site-supported="false"] .check-icon {
-        display: none;
-      }
-
-      .check-icon svg {
-        width: 10px;
-        height: 10px;
-      }
-
-      /* Reload Button */
-      .reload-btn {
-        width: 28px;
-        height: 28px;
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-left: auto;
-        background: none;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-        color: var(--hero-text);
-        opacity: 0.6;
-        border-radius: 50%;
-        transition: opacity 0.2s, background 0.2s;
-      }
-
-      .reload-btn:hover {
-        opacity: 1;
-        background: var(--status-pill-bg);
-      }
-
-      .reload-btn svg {
-        width: 14px;
-        height: 14px;
-      }
-
-      /* Reset Button */
-      .reset-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        padding: 10px;
-        margin-top: 4px;
-        background: none;
-        border: none;
-        border-radius: 12px;
-        cursor: pointer;
-        color: var(--muted);
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 600;
-        transition: color 0.2s, text-shadow 0.2s;
-      }
-
-      .reset-btn:hover,
-      .reset-btn[data-confirming="true"] {
-        color: var(--danger-ink);
-        text-shadow: var(--danger-glow);
-      }
-
-      /* Stats */
-      .stats-header {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        color: var(--muted);
-        margin-bottom: 0;
-        min-height: 28px;
-        padding: 4px;
-        cursor: pointer;
-        user-select: none;
-        border-radius: 8px;
-        transition: color 0.2s;
-        background: none;
-        border: none;
-        width: 100%;
-        font-family: inherit;
-      }
-
-      .stats-header:hover {
-        color: var(--ink);
-      }
-
-      .stats-chevron {
-        display: flex;
-        align-items: center;
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      .stats-chevron svg {
-        width: 14px;
-        height: 14px;
-      }
-
-      [data-stats-open="true"] .stats-chevron {
-        transform: rotate(180deg);
-      }
-
-      .stats-list {
-        display: grid;
-        grid-template-rows: 0fr;
-        opacity: 0;
-        margin-top: 0;
-        transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, margin-top 0.25s ease;
-      }
-
-      .stats-list-inner {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        overflow: hidden;
-      }
-
-      [data-stats-open="true"] .stats-list {
-        grid-template-rows: 1fr;
-        opacity: 1;
-        margin-top: 16px;
-      }
-
-      .stats-today {
-        text-align: center;
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--muted);
-        padding: 12px 0;
-      }
-
-      .stats-today [data-today-count] {
-        color: var(--accent-ink);
-        font-size: 20px;
-        font-weight: 800;
-      }
-
-      .stats-row {
-        background: var(--stats-row-bg);
-        border: 1px solid transparent;
-        border-radius: 28px;
-        padding: 16px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        transition: border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-
-      .stats-left {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        font-size: 14px;
+      .name {
+        font-size: 17px;
         font-weight: 700;
         letter-spacing: -0.01em;
       }
 
-      .stats-icon {
-        width: 32px;
-        height: 32px;
-        display: flex;
+      /* Version doubles as the changelog link. */
+      .version {
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 14px;
+        color: var(--muted);
       }
 
-      .stats-icon svg {
-        width: 20px;
-        height: 20px;
-      }
-
-      .stats-right {
-        text-align: right;
-        white-space: nowrap;
-        font-size: 14px;
-        font-weight: 700;
+      .version:hover {
+        background: var(--fill);
         color: var(--ink);
       }
 
-      .stats-row.active {
-        background: var(--stats-row-active-bg);
-        border-color: var(--stats-row-active-border);
-        box-shadow: var(--stats-glow);
+      .version:active {
+        background: var(--press);
       }
 
-      .stats-row.active .stats-right {
-        color: var(--accent-ink);
-      }
-
-      .active-badge {
-        display: none;
+      .badge {
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--hero-bg);
+        color: var(--hero-text);
         font-size: 11px;
+        line-height: 18px;
         font-weight: 600;
-        color: var(--accent-ink);
-        opacity: 0.8;
+        white-space: nowrap;
       }
 
-      .active-badge::before {
-        content: "·";
-        margin-right: 4px;
-      }
-
-      .stats-row.active .active-badge {
-        display: inline;
-      }
-
-      /* First-run hint */
-      .first-run-hint {
-        text-align: center;
-        font-size: 13px;
-        color: var(--muted);
-        background: var(--card-bg);
-        border-radius: 16px;
-        padding: 16px 20px;
-        margin-top: 16px;
-        line-height: 1.5;
-      }
-
-      [data-stats-open="true"] .first-run-hint {
-        margin-bottom: 16px;
-      }
-
-      .first-run-hint.hidden {
+      :root:not([data-changelog-unseen="true"]) .new-badge {
         display: none;
       }
 
-      /* Focus */
-      :focus-visible {
-        outline: 2px solid var(--accent-ink);
-        outline-offset: 3px;
-        border-radius: 4px;
+      /* Main switch: gold when on, plain when off. */
+      .hero {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px;
+        border: 1px solid transparent;
+        border-radius: 20px;
+        background: var(--hero-bg);
+        color: var(--hero-text);
+        cursor: pointer;
+        user-select: none;
       }
 
       .hero :focus-visible {
-        outline-color: var(--hero-text);
+        outline-color: currentColor;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      h1 {
+        font-size: 22px;
+        line-height: 28px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .switch {
+        position: relative;
+        flex: none;
+        width: 64px;
+        height: 36px;
+        cursor: pointer;
+      }
+
+      .switch input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .track {
+        display: block;
+        height: 100%;
+        border: 2px solid var(--hero-text);
+        border-radius: 18px;
+        background: var(--hero-text);
+      }
+
+      .thumb {
+        position: absolute;
+        top: 4px;
+        left: 32px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--switch-thumb);
+        color: var(--hero-text);
+        transition: left 0.2s ease;
       }
 
       /* The switch's real input is invisible: ring its track instead. */
@@ -534,110 +251,306 @@ export function createPopupHtml({ version }: { version: string }): string {
       }
 
       .switch input:focus-visible + .track {
-        outline: 2px solid var(--hero-text);
-        outline-offset: 3px;
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+
+      [data-enabled="false"] .hero {
+        background: var(--group);
+        border-color: var(--line);
+        color: var(--ink);
+      }
+
+      [data-enabled="false"] .hero p {
+        color: var(--muted);
+      }
+
+      [data-enabled="false"] .track {
+        background: transparent;
+        border-color: var(--muted);
+      }
+
+      [data-enabled="false"] .thumb {
+        top: 6px;
+        left: 6px;
+        width: 24px;
+        height: 24px;
+        background: var(--muted);
+      }
+
+      [data-enabled="false"] .thumb svg {
+        display: none;
+      }
+
+      .detected {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 28px;
+        font-weight: 600;
+      }
+
+      .detected span {
+        flex: 1;
+      }
+
+      [data-site-supported="false"] .detected,
+      [data-site-supported="true"] .feeds {
+        display: none;
+      }
+
+      .pill {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 0 12px;
+        border-radius: 14px;
+        background: var(--fill);
+        font-weight: 600;
+      }
+
+      .pill:hover,
+      .pill:active {
+        background: var(--press);
+      }
+
+      [data-enabled="true"] .hero .pill {
+        background: var(--hero-fill);
+      }
+
+      [data-enabled="true"] .hero .pill:hover,
+      [data-enabled="true"] .hero .pill:active {
+        background: var(--hero-press);
+      }
+
+      .pill.danger {
+        background: var(--danger-ink);
+        color: var(--bg);
+      }
+
+      .pill.danger:hover {
+        filter: brightness(0.9);
+      }
+
+      /* Grouped rows */
+      .label {
+        padding: 0 12px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .group {
+        overflow: hidden;
+        border-radius: 14px;
+        background: var(--group);
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 40px;
+        padding: 0 12px;
+        color: inherit;
+        text-align: left;
+        text-decoration: none;
+      }
+
+      li + li.row,
+      li + li > .row,
+      .separated {
+        border-top: 1px solid var(--line);
+      }
+
+      a.row:hover,
+      button.row:hover {
+        background: var(--fill);
+      }
+
+      a.row:active,
+      button.row:active {
+        background: var(--press);
+      }
+
+      a.row:focus-visible,
+      button.row:focus-visible {
+        outline-offset: -3px;
+        border-radius: 12px;
+      }
+
+      .row b {
+        font-weight: 600;
+      }
+
+      .site-icon {
+        flex: none;
+        width: 18px;
+        height: 18px;
+      }
+
+      .end {
+        display: inline-flex;
+        margin-left: auto;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .today {
+        min-height: 52px;
+        color: var(--muted);
+      }
+
+      .today strong {
+        font-size: 22px;
+        line-height: 28px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+
+      .today strong:empty {
+        display: none;
+      }
+
+      .chevron {
+        flex: none;
+        transition: transform 0.2s ease;
+      }
+
+      [aria-expanded="true"] .chevron {
+        transform: rotate(90deg);
+      }
+
+      [data-site-stats]:not(.active) .active-badge {
+        display: none;
+      }
+
+      button.reset {
+        color: var(--danger-ink);
+      }
+
+      .confirm {
+        min-height: 56px;
+      }
+
+      .confirm div {
+        flex: 1;
+      }
+
+      .confirm small {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+
+      [data-has-stats="false"] .stats,
+      [data-has-stats="true"] .first-run-hint,
+      [data-enabled="false"] .first-run-hint {
+        display: none;
+      }
+
+      /* Appearance */
+      .appearance {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 32px;
+        padding-left: 12px;
+      }
+
+      .segments {
+        display: flex;
+        padding: 2px;
+        border-radius: 16px;
+        background: var(--fill);
+      }
+
+      .segments button {
+        min-height: 28px;
+        padding: 0 14px;
+        border-radius: 14px;
+        font-weight: 500;
+      }
+
+      .segments button[aria-pressed="true"] {
+        background: var(--segment);
+        box-shadow: var(--segment-shadow);
+        font-weight: 600;
       }
 
       /* Hidden until the stored settings are rendered, so the popup never
-         flashes its defaults (switch off, "Checking active tab"). */
+         flashes its defaults. */
       html:not(.is-ready) body {
         opacity: 0;
-      }
-
-      /* Animations */
-      .is-ready body {
-        animation: fadeIn 0.3s ease-out;
-      }
-
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
       }
 ${REDUCED_MOTION_CSS}    </style>
   </head>
   <body>
     <main>
-    <div class="header">
-      <div class="logo">
-        <img class="logo-mark" src="../assets/icon.svg" alt="" />
-        <span>${APP_NAME}</span>
-        <button class="version" id="changelog-link" type="button" title="What's new" aria-label="What's new in v${escapeHtml(version)}">v${escapeHtml(version)}<span class="new-dot"></span></button>
+      <div class="header">
+        <img src="../assets/icon.svg" alt="" />
+        <span class="name">${APP_NAME}</span>
+        <button class="version" id="changelog-link" type="button" title="What's new" aria-label="What's new in v${escapeHtml(version)}">v${escapeHtml(version)}<span class="badge new-badge">New</span></button>
       </div>
-      <button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" type="button">
-        ${iconSunSvg}
-        ${iconMoonSvg}
-      </button>
-    </div>
 
-    <div class="hero">
-      <div class="hero-top">
-        <div>
-          <h1 class="hero-title" id="hero-title">Brainrot mode</h1>
-          <p class="hero-subtitle" data-status-copy>No taps. No swipes. Just watch.</p>
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <h1 id="hero-title">Brainrot mode</h1>
+            <p data-status-copy>No taps. No swipes. Just watch.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="enabled-toggle" role="switch" aria-labelledby="hero-title">
+            <span class="track"><span class="thumb">${strokeIcon(CHECK, 16, 3)}</span></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="enabled-toggle" role="switch" aria-labelledby="hero-title">
-          <span class="track"><span class="thumb"></span></span>
-        </label>
+        <div class="detected">
+          ${strokeIcon(CHECK, 16, 3)}
+          <span data-status-chip></span>
+          <button class="pill" id="reload-tab" type="button" aria-label="Reload page">${strokeIcon(RELOAD, 13)}Reload</button>
+        </div>
+        <p class="first-run-hint detected">Let a video play to the end.</p>
       </div>
-      <div class="detection-pill">
-        <span class="check-icon">${iconCheckSvg}</span>
-        <span data-status-chip aria-live="polite">Checking active tab</span>
-        <button class="reload-btn" id="reload-tab" type="button" aria-label="Reload page">${iconRefreshSvg}</button>
-      </div>
-    </div>
 
-    <button class="stats-header" id="stats-toggle" type="button" aria-expanded="false" aria-controls="stats-list">
-      <span>STATS</span>
-      <span class="stats-chevron">${iconArrowUpSvg}</span>
-    </button>
+      <section class="section feeds" aria-labelledby="feeds-heading">
+        <h2 class="label" id="feeds-heading" data-feeds-heading>This tab isn't a feed. Open one:</h2>
+        <ul class="group">${feedLinks}
+        </ul>
+      </section>
 
-    <!-- Collapsed rows stay out of the tab order: no invisible Reset button. -->
-    <div class="stats-list" id="stats-list" inert>
-      <div class="stats-list-inner">
-      <div class="stats-today">
-        <span data-today-count>0</span> <span data-today-copy>videos today</span>
-      </div>
-      <div class="stats-row" data-site-stats="tiktok">
-        <div class="stats-left">
-          <div class="stats-icon">${iconTikTok}</div>
-          <span>TikTok</span>
-          <span class="active-badge">Active now</span>
+      <section class="section stats" aria-labelledby="stats-heading">
+        <h2 class="label" id="stats-heading">Videos watched</h2>
+        <div class="group">
+          <p class="row today"><strong data-today-count></strong><span data-today-copy></span></p>
+          <button class="row separated" id="stats-toggle" type="button" aria-expanded="false" aria-controls="stats-list">${strokeIcon(CHEVRON, 14, 2.4, "chevron")}<b>All time by site</b><span class="end" data-total-count>0</span></button>
+          <div class="separated" id="stats-list" hidden>
+            <ul>${statsRows}
+            </ul>
+            <button class="row separated reset" id="reset-stats" type="button">Reset stats</button>
+            <div class="row separated confirm" id="reset-confirm" role="group" aria-labelledby="reset-question" hidden>
+              <div><b id="reset-question">Reset all stats?</b><small>You can't undo this.</small></div>
+              <button class="pill" id="reset-cancel" type="button">Cancel</button>
+              <button class="pill danger" id="reset-accept" type="button">Reset</button>
+            </div>
+          </div>
         </div>
-        <div class="stats-right"><span data-count="tiktok">0</span> watched</div>
-      </div>
-      <div class="stats-row" data-site-stats="youtube-shorts">
-        <div class="stats-left">
-          <div class="stats-icon">${iconYouTube}</div>
-          <span>YouTube Shorts</span>
-          <span class="active-badge">Active now</span>
-        </div>
-        <div class="stats-right"><span data-count="youtube-shorts">0</span> watched</div>
-      </div>
-      <div class="stats-row" data-site-stats="facebook-reels">
-        <div class="stats-left">
-          <div class="stats-icon">${iconFacebook}</div>
-          <span>Facebook Reels</span>
-          <span class="active-badge">Active now</span>
-        </div>
-        <div class="stats-right"><span data-count="facebook-reels">0</span> watched</div>
-      </div>
-      <div class="stats-row" data-site-stats="instagram-reels">
-        <div class="stats-left">
-          <div class="stats-icon">${iconInstagram}</div>
-          <span>Instagram Reels</span>
-          <span class="active-badge">Active now</span>
-        </div>
-        <div class="stats-right"><span data-count="instagram-reels">0</span> watched</div>
-      </div>
-      <button class="reset-btn" id="reset-stats" type="button">Reset stats</button>
-      </div>
-    </div>
+      </section>
 
-    <div class="first-run-hint" id="first-run-hint">
-      Try it: open YouTube Shorts<br>
-      and let a video play to the end.
-    </div>
+      <div class="appearance">
+        <span id="appearance-label">Appearance</span>
+        <div class="segments" role="group" aria-labelledby="appearance-label">
+          <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
     </main>
 
     <script type="module" src="./index.js"></script>

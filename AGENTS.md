@@ -17,7 +17,7 @@ pnpm release 0.1.5      # Bump, check, commit, tag, push; the tag makes CI publi
 pnpm test               # vitest run
 pnpm e2e                # build:chromium + Playwright end-to-end tests (tests/e2e) in headless Chromium
 pnpm exec vitest run tests/popup.test.ts   # one file
-pnpm exec vitest run -t "theme toggle"     # by test name
+pnpm exec vitest run -t "appearance"       # by test name
 pnpm typecheck          # tsc --noEmit
 pnpm build              # dist/ + dist/chromium + dist/firefox + dist/safari
 pnpm build:base         # Vite only (dist/ root)
@@ -45,7 +45,7 @@ The input key is the output filename. The manifest and popup HTML reference thes
 | `content/index` | Isolated content script. Starts the feed engine, counts scroll stats, follows SPA navigation. |
 | `content-main/spoof` | MAIN-world script. Overrides `document.hidden`/`visibilityState` on supported feeds so playback continues in background tabs. Dormant until enabled. |
 | `content-main/control` | Isolated bridge. Reads `enabled` from storage and toggles the spoof through `brainrot:visibility-spoof-*` DOM events. |
-| `popup/index` | Popup UI. The version number opens the changelog; a dot flags an unseen one (`changelogSeenVersion`). |
+| `popup/index` | Popup UI. The version number opens the changelog; a "New" badge flags an unseen one (`changelogSeenVersion`). |
 | `changelog/index` | "What's new" page. Only applies the stored theme; the content is static HTML. |
 
 `manifestPlugin` in `vite.config.ts` also emits `manifest.json`, the icons, `popup/index.html` from `createPopupHtml({ version })` in `src/popup/popup-template.ts`, and `changelog/index.html` from `createChangelogHtml({ version })` in `src/changelog/changelog-template.ts`. No static HTML exists; tests render the same functions. Both pages share colour tokens and `escapeHtml` from `src/shared/page-html.ts`.

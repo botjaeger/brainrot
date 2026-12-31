@@ -23,6 +23,35 @@ export function compareVersions(left: string, right: string): number {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "0.1.9",
+    changes: [
+      {
+        kind: "new",
+        text: "Appearance: the popup and this page can follow your system, or stay light or dark.",
+      },
+      {
+        kind: "new",
+        text: "Away from a feed, the popup links to the four feeds you can open.",
+      },
+      {
+        kind: "improved",
+        text: "A clearer popup: the switch is gold only while Brainrot is on, and new icons mark each site.",
+      },
+      {
+        kind: "improved",
+        text: "Stats show an all-time total, with the counts per site one click away.",
+      },
+      {
+        kind: "improved",
+        text: "Resetting the stats asks first, with a Cancel button, and no longer times out.",
+      },
+      {
+        kind: "improved",
+        text: "This page groups the changes of each version and folds older versions away.",
+      },
+    ],
+  },
+  {
     version: "0.1.8",
     date: "2026-12-22",
     changes: [

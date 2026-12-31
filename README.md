@@ -25,7 +25,7 @@ No tapping. No swiping. Just watch.
 - **Background playback**: the video keeps playing while the tab is in the background, and the feed moves on when you come back.
 - **Stats**: videos watched per site, all-time and today (resets at your local midnight).
 - **One switch**: turn Brainrot on or off from the popup; it acts only on feed pages.
-- **Light and dark themes**.
+- **Appearance**: follows your system, or stays light or dark.
 - **What's new**: click the version number in the popup to see the changelog.
 - **Cross-browser**: Chrome, Edge, Brave, Firefox and desktop Safari.
 

@@ -60,7 +60,7 @@ describe("safari packaging", () => {
     expect(existsSync(join(distDir, "safari", "content-main", "control.js"))).toBe(true);
     expect(popupHtml).toContain("Brainrot");
 
-    expect(popupHtml).toContain('<h1 class="hero-title" id="hero-title">Brainrot mode</h1>');
+    expect(popupHtml).toContain('<h1 id="hero-title">Brainrot mode</h1>');
     expect(popupHtml).toContain("./index.js");
     expect(popupHtml).toContain("min-width: 320px;");
     expect(contentBundle.trimStart().startsWith("import")).toBe(false);

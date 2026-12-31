@@ -18,27 +18,31 @@ Both share the brand: a warm yellow accent on a near-black ink and short, plain 
 
 ## Extension pages
 
-Colours come only from `THEME_TOKENS_CSS`; never hard-code a colour in a template. Light is the default; `data-theme="dark"` on `<html>` selects the dark set, from the stored `theme`.
+Colours come only from `THEME_TOKENS_CSS`; never hard-code a colour in a template. `data-theme` on `<html>` is the stored `theme`: `light`, `dark`, or `auto` (the default), which follows the system.
 
 | Token | Light | Dark | Use |
 |-------|-------|------|-----|
 | `--bg` | `#fcfcf9` | `#121212` | Page background |
-| `--card-bg` | `#f5f5f2` | `#1a1a1a` | Cards, rows |
-| `--hero-bg` | `#ffc107` | `#ffc20a` | Popup hero block |
-| `--hero-text` / `--hero-subtext` | `#2b2100` / `#3a2d00` | `#1a1a1a` / `#3a2d00` | Text on the hero |
+| `--group` | `#f2f2ed` | `#1f1f1f` | Grouped rows, the switch card when off |
+| `--line` | black, 0.09 | white, 0.11 | Separators |
 | `--ink` | `#1a1a1a` | `#f0f0f0` | Body text |
-| `--muted` | `#6e6e6e` | `#949494` | Secondary text |
-| `--accent-ink` | `#5c4b18` | `#ffc20a` | Accent as text or outline |
+| `--muted` | `#646464` | `#a3a3a3` | Secondary text |
+| `--accent-ink` | `#5c4b18` | `#ffc20a` | Accent as text |
 | `--danger-ink` | `#c62828` | `#ff7a75` | Destructive actions (reset) |
-| `--hero-glow` | gold shadow, 0.15 | gold glow, 0.3 | Hero block shadow |
-| `--danger-glow` | red glow, 0.4 | red glow, 0.4 | Armed reset text |
+| `--fill` / `--press` | black, 0.08 / 0.14 | white, 0.12 / 0.2 | Neutral buttons, hover / pressed |
+| `--segment` | `#ffffff` | `#4a4a4a` | The chosen Appearance segment |
+| `--hero-bg` / `--hero-text` | `#ffc20a` / `#1a1400` | same | The switch card when on, badges |
 
 - Font: the system UI stack (`--font-main`). Extension pages load no web fonts.
-- Popup width 400px, minimum 320px.
+- Popup width 400px, minimum 320px. Browsers cut a popup at 600px: every state fits, except stats opened away from a feed, which scrolls the opened rows into view.
+- The switch card is gold only while Brainrot is on; off, it is a plain group.
+- Away from a feed the popup lists the four feeds as links. Stats appear after the first counted video.
+- Disclosures: the chevron leads its label, points right when closed and down when open.
 - Gold (`--hero-bg`) is a fill, never text on the light ground: it fails contrast there. Use `--accent-ink` for accent text.
-- Destructive actions take two steps (Reset stats asks for a second click).
-- Collapsed content is `inert`, so keyboard focus never lands on hidden controls.
+- Destructive actions take two steps (Reset stats asks "Reset all stats?" with Cancel and Reset).
+- Collapsed content is `hidden`, so keyboard focus never lands on hidden controls.
 - Motion stops under `prefers-reduced-motion: reduce` (`REDUCED_MOTION_CSS`).
+- The site icons in the stats rows are our own solid glyphs in `currentColor`: a note (TikTok), a vertical player (YouTube Shorts), two people (Facebook Reels) and a camera (Instagram Reels).
 - Icon-only buttons carry an `aria-label`; toggles expose their state (`aria-pressed`, `aria-expanded`, or a real checkbox).
 
 ## Website
@@ -57,17 +61,20 @@ Cream, yellow and charcoal, with a bold grotesque display face.
 | `--sticker` | `#ff6b3d` | The hero sticker and the pill dot only |
 | `--night*` | `#17150f`, `#26231d`, `#f7f1e3`, `#cfc6b2` | Recordings band, the Open source card |
 
+The website follows the system appearance; the dark values sit beside these in `:root`. Yellow, the sticker, the phone, the mode card and the popup replica keep their light colours in both. On dark, `.btn-ink` turns cream, except on the yellow card.
+
 - Type: `--display` Bricolage Grotesque (800, tight tracking) for headings; `--body` Schibsted Grotesk for text, 17px/1.55. Both self-hosted via `@fontsource-variable`; never add a font CDN.
 - Layout: content width `--wrap` 1200px with 24px side padding. Radius `--radius` 24px for cards, 999px for buttons and pills.
-- Landing sections, in order: hero (the YouTube recording in a phone frame, the popup's Brainrot mode card, the Hands free sticker), the Works on strip, three numbered steps, the recordings band (one per supported site, 9:14 frames), What it does (a replica of the popup beside the four features), Get Brainrot (one card per browser), questions with the Privacy and Open source cards, the final call to action, then "Like our work?" with a card for Lurk (`site/lurk.svg`, a copy of botjaeger/lurk's `icons/icon.svg`).
+- Landing sections, in order: hero (the YouTube recording in a phone frame, the popup's Brainrot mode card, the Hands free sticker), the Works on strip, three numbered steps, the recordings band (one per supported site, 9:14 frames), What it does (a replica of the popup beside the four features), Get Brainrot (one card per browser), the questions, the Privacy and Open source cards, the final call to action, then "Like our work?" with a card for Lurk (`site/lurk.svg`, a copy of botjaeger/lurk's `icons/icon.svg`).
 - The popup replica uses the extension's light tokens (`THEME_TOKENS_CSS`), not the website's; its counts are example numbers.
-- Legal pages: a yellow "short version" box, then an "On this page" list beside a 760px text column; each `h2` sits in a `section` with an id the list links to.
-- Buttons: `.btn-accent` (yellow) for the primary install action, `.btn-ink` for secondary, `.link-cta` for text links. The primary button targets the visitor's browser (`data-cta="primary"`), the secondary the other; the Get Brainrot cards keep their own store (`data-store`) (`main.ts`).
-- Links hover to `#7a5c00`; focus is a 3px ink outline (`:focus-visible`), never removed.
-- Motion: the bobbing phone, the caption's progress bar and hover lifts only. Everything stops under `prefers-reduced-motion: reduce`.
-- Recordings are muted looping mp4 with a jpg poster in `site/media/`, never GIFs. They play only while on screen; under reduced motion they hold the poster and show native controls (`main.ts`).
+- Legal pages: a yellow "short version" box, then an "On this page" list beside a 760px text column (it stays in view and marks the current section; below 900px it folds); each `h2` sits in a `section` with an id the list links to.
+- Buttons: `.btn-accent` (yellow) for the primary install action, `.btn-line` (outlined, same size) for the second one, `.btn-ink` on yellow and in cards, `.link-cta` for text links. The primary button targets the visitor's browser (`data-cta="primary"`), the secondary the other; the Get Brainrot cards keep their own store (`data-store`) (`main.ts`).
+- Phones and tablets (`hover: none` and `pointer: coarse`) cannot run Brainrot: `.for-touch` replaces `.for-computer`, so they get "Send to my computer" (share sheet, else copy, else mail) and "View in ..." store links.
+- Links hover to `--hover`; focus is a 3px ink outline (`:focus-visible`), never removed.
+- Motion: hover lifts and turning chevrons only. Everything stops under `prefers-reduced-motion: reduce`.
+- Recordings are muted looping mp4 with a jpg poster in `site/media/`, never GIFs. They play only while on screen, and the visitor can always stop them: a pause button in the hero, "Pause all" for the four recordings. Under reduced motion they start paused (`main.ts`).
 - The site ships only files its pages reference (`publicDir: false`); `assets/` belongs to the extension. `404.html` links back home.
-- Phone breakpoint at 560px: header nav links hide, section padding drops from 112px to 72px.
+- Phone breakpoint at 560px: the header links fold into a Menu button, the recordings show two by two, section padding drops from 112px to 72px.
 
 ## Rules for both
 

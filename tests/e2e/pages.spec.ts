@@ -14,7 +14,7 @@ function collectProblems(page: Page): string[] {
   return problems;
 }
 
-test("a fresh install shows no unread dot, and the version link opens the changelog", async ({
+test("a fresh install shows no New badge, and the version link opens the changelog", async ({
   context,
   serviceWorker,
   extensionId,
@@ -27,7 +27,7 @@ test("a fresh install shows no unread dot, and the version link opens the change
 
   await setStorage(serviceWorker, { changelogSeenVersion: "0.0.1" });
   await expect(popup.locator("html")).toHaveAttribute("data-changelog-unseen", "true");
-  await expect(popup.locator(".new-dot")).toBeVisible();
+  await expect(popup.locator(".new-badge")).toBeVisible();
 
   const opened = context.waitForEvent("page");
   await popup.locator("#changelog-link").click();
@@ -48,11 +48,20 @@ test("the theme chosen in the popup persists and reaches an open changelog page"
   const problems = [...collectProblems(popup), ...collectProblems(changelog)];
   await changelog.goto(`chrome-extension://${extensionId}/changelog/index.html`);
   await popup.goto(`chrome-extension://${extensionId}/popup/index.html`);
-  await expect(changelog.locator("html")).toHaveAttribute("data-theme", "light");
+  // Untouched, both pages follow the system.
+  for (const page of [popup, changelog]) {
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "auto");
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(252, 252, 249)");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+    await page.emulateMedia({ colorScheme: "light" });
+  }
 
-  await popup.locator("#theme-toggle").click();
+  await popup.locator("[data-theme-choice='dark']").click();
   await expect(popup.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(changelog.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(changelog.locator("body")).toHaveCSS("background-color", "rgb(18, 18, 18)");
   expect((await getStorage(serviceWorker)).theme).toBe("dark");
 
   const reopened = await context.newPage();
@@ -93,7 +102,6 @@ test("the switch shows a focus ring for keyboard users and toggles with Space", 
   await popup.goto(`chrome-extension://${extensionId}/popup/index.html`);
   await popup.locator("#changelog-link").focus();
   await popup.keyboard.press("Tab");
-  await popup.keyboard.press("Tab");
   await expect(popup.locator("#enabled-toggle")).toBeFocused();
   // The input itself is invisible, so the ring must be on its track.
   await expect(popup.locator(".track")).toHaveCSS("outline-style", "solid");
@@ -128,3 +136,30 @@ for (const width of [400, 320]) {
     });
   }
 }
+
+test("the feed links and the opened stats stay reachable in the 600px a browser allows", async ({
+  context,
+  serviceWorker,
+  extensionId,
+}) => {
+  await setStorage(serviceWorker, { scrollStats: { tiktok: 7 } });
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 400, height: 600 });
+  await popup.goto(`chrome-extension://${extensionId}/popup/index.html`);
+  await expect(popup.locator("[data-feed-link]").first()).toBeVisible();
+
+  await popup.locator("#stats-toggle").click();
+  await expect(popup.locator("#reset-stats")).toBeInViewport({ ratio: 1 });
+  await popup.locator("#reset-stats").click();
+  await expect(popup.locator("#reset-accept")).toBeInViewport({ ratio: 1 });
+  await popup.locator("#reset-accept").click();
+  await expect(popup.locator(".stats")).toBeHidden();
+  await expect
+    .poll(async () => (await getStorage(serviceWorker)).scrollStats)
+    .toMatchObject({ tiktok: 0 });
+
+  await context.route("https://www.tiktok.com/**", (route) => route.fulfill({ body: "ok" }));
+  const opened = context.waitForEvent("page");
+  await popup.locator("[data-feed-link]").first().click();
+  expect((await opened).url()).toBe("https://www.tiktok.com/foryou");
+});

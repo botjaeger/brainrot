@@ -22,31 +22,49 @@ function formatDate(date: string): string {
   });
 }
 
+const CHANGE_KINDS = Object.keys(KIND_LABELS) as ChangeKind[];
+
 function renderRelease(entry: ChangelogEntry, installed: string): string {
   const isInstalled = entry.version === installed;
   const date = entry.date
     ? `<time datetime="${escapeHtml(entry.date)}">${escapeHtml(formatDate(entry.date))}</time>`
     : "";
-  const changes = entry.changes
-    .map(
-      (change) => `
-          <li class="change">
-            <span class="kind kind-${change.kind}">${KIND_LABELS[change.kind]}</span>
-            <span class="change-text">${escapeHtml(change.text)}</span>
-          </li>`,
-    )
-    .join("");
+  const groups = CHANGE_KINDS.map((kind) => {
+    const changes = entry.changes.filter((change) => change.kind === kind);
+    if (changes.length === 0) return "";
+    const items = changes
+      .map((change) => `<li class="change">${escapeHtml(change.text)}</li>`)
+      .join("");
+    return `
+          <h3 class="kind">${KIND_LABELS[kind]}</h3>
+          <ul>${items}</ul>`;
+  }).join("");
 
   return `
       <li class="release${isInstalled ? " is-installed" : ""}" data-release="${escapeHtml(entry.version)}">
         <div class="release-meta">
-          <h2 class="release-version">v${escapeHtml(entry.version)}</h2>
+          <h2>Version ${escapeHtml(entry.version)}</h2>
           ${date}
           ${isInstalled ? '<span class="installed-badge">Installed</span>' : ""}
         </div>
-        <ul class="changes">${changes}
-        </ul>
+        <div class="changes">${groups}
+        </div>
       </li>`;
+}
+
+/** Releases past the newest few are folded away. */
+const RECENT_RELEASES = 4;
+
+function renderEarlier(entries: readonly ChangelogEntry[], installed: string): string {
+  if (entries.length === 0) return "";
+  const newest = entries[0].version;
+  const oldest = entries[entries.length - 1].version;
+  return `
+      <details>
+        <summary><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>Earlier versions<span>${escapeHtml(newest === oldest ? newest : `${oldest} to ${newest}`)}</span></summary>
+        <ol>${entries.map((entry) => renderRelease(entry, installed)).join("")}
+        </ol>
+      </details>`;
 }
 
 /**
@@ -60,13 +78,14 @@ export function createChangelogHtml({
   version: string;
   entries?: readonly ChangelogEntry[];
 }): string {
-  const releases = entries
-    .filter((entry) => compareVersions(entry.version, version) <= 0)
+  const shown = entries.filter((entry) => compareVersions(entry.version, version) <= 0);
+  const recent = shown
+    .slice(0, RECENT_RELEASES)
     .map((entry) => renderRelease(entry, version))
     .join("");
 
   return `<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="auto">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -81,9 +100,8 @@ export function createChangelogHtml({
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: var(--font-main);
+        font: 400 15px/22px var(--font-main);
         -webkit-font-smoothing: antialiased;
-        line-height: 1.5;
       }
 
       /* Hidden until the stored theme is applied, so dark users see no flash. */
@@ -91,80 +109,50 @@ export function createChangelogHtml({
         opacity: 0;
       }
 
-      .is-ready body {
-        animation: fadeIn 0.3s ease-out;
-      }
-
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
       .page {
         max-width: 720px;
         margin: 0 auto;
-        padding: 56px 24px 80px;
+        padding: 56px 24px 72px;
       }
 
       .masthead {
         display: flex;
         align-items: center;
         gap: 16px;
-        margin-bottom: 48px;
+        margin-bottom: 40px;
       }
 
       .masthead img {
-        width: 72px;
-        height: 72px;
         flex: none;
+        width: 64px;
+        height: 64px;
       }
 
-      .eyebrow {
+      .masthead p {
         margin: 0;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
         color: var(--muted);
       }
 
       h1 {
-        margin: 2px 0 0;
-        font-size: 40px;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        line-height: 1.05;
+        margin: 0;
+        font-size: 34px;
+        line-height: 41px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
       }
 
-      .releases {
-        list-style: none;
+      ol {
         margin: 0;
         padding: 0;
+        list-style: none;
       }
 
       .release {
         display: grid;
-        grid-template-columns: 148px minmax(0, 1fr);
+        grid-template-columns: 160px minmax(0, 1fr);
         gap: 24px;
-        padding: 28px 0;
-        border-top: 1px solid var(--card-bg);
-      }
-
-      .release:first-child {
-        border-top: none;
-        padding-top: 0;
-      }
-
-      .release.is-installed {
-        border-top: none;
-        margin: 0 -24px;
-        padding: 24px;
-        background: var(--card-bg);
-        border-radius: 28px;
-      }
-
-      .release.is-installed + .release {
-        border-top: none;
+        padding: 24px 0;
+        border-top: 1px solid var(--line);
       }
 
       .release-meta {
@@ -174,74 +162,93 @@ export function createChangelogHtml({
         gap: 4px;
       }
 
-      .release-version {
+      h2 {
         margin: 0;
-        font-size: 22px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.2;
+        font-size: 17px;
+        line-height: 22px;
+        font-weight: 600;
       }
 
       time {
         font-size: 13px;
-        font-weight: 600;
+        line-height: 18px;
         color: var(--muted);
       }
 
       .installed-badge {
-        margin-top: 6px;
-        padding: 2px 10px;
-        border-radius: 999px;
+        margin-top: 4px;
+        padding: 0 10px;
+        border-radius: 10px;
         background: var(--hero-bg);
         color: var(--hero-text);
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-
-      .changes {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-
-      .change {
-        display: flex;
-        align-items: baseline;
-        gap: 12px;
-        font-size: 15px;
+        font-size: 12px;
+        line-height: 20px;
+        font-weight: 600;
       }
 
       .kind {
-        flex: none;
-        min-width: 84px;
-        padding: 1px 0;
-        border-radius: 999px;
-        border: 1px solid transparent;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-align: center;
-        text-transform: uppercase;
-      }
-
-      .kind-new {
-        background: var(--hero-bg);
-        color: var(--hero-text);
-      }
-
-      .kind-improved {
-        border-color: var(--accent-ink);
+        margin: 0 0 4px;
+        font-size: 13px;
+        line-height: 22px;
+        font-weight: 600;
         color: var(--accent-ink);
       }
 
-      .kind-fixed {
-        border-color: var(--muted);
+      ul + .kind {
+        margin-top: 16px;
+      }
+
+      .changes ul {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding-left: 18px;
+        list-style: disc;
+      }
+
+      .change::marker {
         color: var(--muted);
+      }
+
+      details {
+        border-top: 1px solid var(--line);
+      }
+
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      summary::-webkit-details-marker {
+        display: none;
+      }
+
+      summary svg {
+        flex: none;
+        transition: transform 0.2s ease;
+      }
+
+      details[open] summary svg {
+        transform: rotate(90deg);
+      }
+
+      summary span {
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+
+      summary:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+        border-radius: 8px;
       }
 
       @media (max-width: 560px) {
@@ -249,25 +256,15 @@ export function createChangelogHtml({
           padding-top: 32px;
         }
 
-        h1 {
-          font-size: 32px;
-        }
-
         .release {
           grid-template-columns: minmax(0, 1fr);
-          gap: 16px;
+          gap: 12px;
         }
 
         .release-meta {
-          flex-direction: row;
-          flex-wrap: wrap;
+          flex-flow: row wrap;
           align-items: baseline;
           gap: 4px 12px;
-        }
-
-        .release.is-installed {
-          margin: 0 -12px;
-          padding: 20px 12px;
         }
 
         .installed-badge {
@@ -281,12 +278,12 @@ ${REDUCED_MOTION_CSS}    </style>
       <header class="masthead">
         <img src="../assets/icon.svg" alt="" />
         <div>
-          <p class="eyebrow">${escapeHtml(APP_NAME)} v${escapeHtml(version)}</p>
           <h1>What's new</h1>
+          <p>${escapeHtml(APP_NAME)} ${escapeHtml(version)}</p>
         </div>
       </header>
-      <ol class="releases">${releases}
-      </ol>
+      <ol>${recent}
+      </ol>${renderEarlier(shown.slice(RECENT_RELEASES), version)}
     </main>
     <script type="module" src="./index.js"></script>
   </body>

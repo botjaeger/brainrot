@@ -4,6 +4,7 @@ import { createChangelogHtml } from "../src/changelog/changelog-template.js";
 import { createPopupHtml } from "../src/popup/popup-template.js";
 import { REDUCED_MOTION_CSS, THEME_TOKENS_CSS } from "../src/shared/page-html.js";
 import { mountPopup } from "../src/popup/popup.js";
+import { describeSupportedSiteFromUrl } from "../src/popup/site-status.js";
 import type {
   ExtensionSettings,
   ExtensionSettingsStore,
@@ -67,12 +68,13 @@ describe("mountPopup", () => {
     expect(enabledToggle?.checked).toBe(false);
     expect(statusChip?.textContent).toBe("Facebook Reels detected");
     expect(doc.documentElement.dataset.siteSupported).toBe("true");
-    expect(statusCopy?.textContent).toBe("Auto scroll paused.");
+    expect(statusCopy?.textContent).toBe("Off. You do the scrolling.");
     expect(doc.documentElement.dataset.theme).toBe("light");
     expect(doc.querySelector("[data-count='youtube-shorts']")?.textContent).toBe("10");
     expect(doc.querySelector("[data-count='facebook-reels']")?.textContent).toBe("5");
     expect(doc.querySelector("[data-count='tiktok']")?.textContent).toBe("20");
     expect(doc.querySelector("[data-count='instagram-reels']")?.textContent).toBe("3");
+    expect(doc.querySelector("[data-total-count]")?.textContent).toBe("38");
     expect(
       doc.querySelector("[data-site-stats='facebook-reels']")?.classList.contains("active"),
     ).toBe(true);
@@ -129,24 +131,34 @@ describe("mountPopup", () => {
     expect(enabledToggle.checked).toBe(false);
     expect(doc.documentElement.dataset.enabled).toBe("false");
     expect(doc.querySelector<HTMLElement>("[data-status-copy]")?.textContent).toBe(
-      "Auto scroll paused.",
+      "Off. You do the scrolling.",
     );
   });
 
-  it("cycles theme on theme-toggle click and writes to store", async () => {
+  it("sets the appearance to auto, light or dark and writes it to the store", async () => {
     const dom = loadPopupDom();
     const write = vi.fn(async () => undefined);
     const store: ExtensionSettingsStore = {
-      read: async () => makeSettings({ theme: "light" }),
+      read: async () => makeSettings({ theme: "auto" }),
       write,
     };
 
     await mountPopup({ document: dom.window.document, store });
 
-    dom.window.document.querySelector<HTMLElement>("#theme-toggle")?.click();
+    const doc = dom.window.document;
+    const pressed = () =>
+      [...doc.querySelectorAll<HTMLElement>("[data-theme-choice][aria-pressed='true']")].map(
+        (el) => el.dataset.themeChoice,
+      );
+    expect(doc.documentElement.dataset.theme).toBe("auto");
+    expect(pressed()).toEqual(["auto"]);
 
-    expect(dom.window.document.documentElement.dataset.theme).toBe("dark");
-    expect(write).toHaveBeenCalledWith({ theme: "dark" });
+    for (const theme of ["dark", "light", "auto"]) {
+      doc.querySelector<HTMLElement>(`[data-theme-choice='${theme}']`)?.click();
+      expect(doc.documentElement.dataset.theme).toBe(theme);
+      expect(pressed()).toEqual([theme]);
+      expect(write).toHaveBeenLastCalledWith({ theme });
+    }
   });
 
   it("clicking hero card toggles enabled state", async () => {
@@ -237,83 +249,102 @@ describe("mountPopup", () => {
     expect(dom.window.document.querySelector("[data-today-count]")?.textContent).toBe("");
   });
 
-  it("accordion toggle flips data-stats-open", async () => {
+  it("opens and closes the per-site counts, out of the tab order while closed", async () => {
     const dom = loadPopupDom();
     const store: ExtensionSettingsStore = {
-      read: async () => makeSettings(),
-      write: vi.fn(async () => undefined),
-    };
-
-    await mountPopup({ document: dom.window.document, store });
-
-    const html = dom.window.document.documentElement;
-    expect(html.dataset.statsOpen).toBe("false");
-
-    dom.window.document.querySelector<HTMLElement>("#stats-toggle")?.click();
-    expect(html.dataset.statsOpen).toBe("true");
-
-    dom.window.document.querySelector<HTMLElement>("#stats-toggle")?.click();
-    expect(html.dataset.statsOpen).toBe("false");
-  });
-
-  it("keeps collapsed stats out of the tab order", async () => {
-    const dom = loadPopupDom();
-    const store: ExtensionSettingsStore = {
-      read: async () => makeSettings(),
+      read: async () => makeSettings({ scrollStats: { tiktok: 7 } }),
       write: vi.fn(async () => undefined),
     };
 
     await mountPopup({ document: dom.window.document, store });
 
     const doc = dom.window.document;
-    const list = doc.querySelector<HTMLElement>("#stats-list");
-    expect(list?.hasAttribute("inert")).toBe(true);
-
-    doc.querySelector<HTMLElement>("#stats-toggle")?.click();
-    expect(list?.hasAttribute("inert")).toBe(false);
-
-    doc.querySelector<HTMLElement>("#stats-toggle")?.click();
-    expect(list?.hasAttribute("inert")).toBe(true);
-  });
-
-  it("resets stats only on a second click", async () => {
-    vi.useFakeTimers();
-    try {
-      const dom = loadPopupDom();
-      const write = vi.fn(async () => undefined);
-      const store: ExtensionSettingsStore = {
-        read: async () => makeSettings({ scrollStats: { tiktok: 7 } }),
-        write,
-      };
-
-      await mountPopup({ document: dom.window.document, store });
-
-      const doc = dom.window.document;
-      const reset = doc.querySelector<HTMLElement>("#reset-stats");
-      reset?.click();
-      expect(write).not.toHaveBeenCalled();
-      expect(reset?.textContent).toBe("Click again to reset all stats");
-      expect(doc.querySelector("[data-count='tiktok']")?.textContent).toBe("7");
-
-      // The armed state expires on its own.
-      vi.advanceTimersByTime(4000);
-      expect(reset?.textContent).toBe("Reset stats");
-      reset?.click();
-      expect(write).not.toHaveBeenCalled();
-
-      reset?.click();
-      expect(write).toHaveBeenCalledWith(expect.objectContaining({ todayDate: "" }));
-      expect(doc.querySelector("[data-count='tiktok']")?.textContent).toBe("0");
-      expect(reset?.textContent).toBe("Reset stats");
-    } finally {
-      vi.useRealTimers();
+    const list = doc.querySelector<HTMLElement>("#stats-list")!;
+    const toggle = doc.querySelector<HTMLElement>("#stats-toggle")!;
+    for (const open of [false, true, false]) {
+      expect(list.hidden).toBe(!open);
+      expect(toggle.getAttribute("aria-expanded")).toBe(String(open));
+      toggle.click();
     }
   });
 
-  it("drops the check mark and the 'Checking' copy away from a supported feed", async () => {
+  it("resets stats only after the question is confirmed", async () => {
+    const dom = loadPopupDom();
+    const write = vi.fn(async () => undefined);
+    const store: ExtensionSettingsStore = {
+      read: async () => makeSettings({ scrollStats: { tiktok: 7 } }),
+      write,
+    };
+
+    await mountPopup({ document: dom.window.document, store });
+
+    const doc = dom.window.document;
+    const get = (id: string) => doc.querySelector<HTMLElement>(id)!;
+    get("#stats-toggle").click();
+    expect(get("#reset-confirm").hidden).toBe(true);
+
+    get("#reset-stats").click();
+    expect(write).not.toHaveBeenCalled();
+    expect(get("#reset-stats").hidden).toBe(true);
+    expect(get("#reset-confirm").hidden).toBe(false);
+    expect(doc.activeElement?.id).toBe("reset-cancel");
+
+    get("#reset-cancel").click();
+    expect(write).not.toHaveBeenCalled();
+    expect(get("#reset-confirm").hidden).toBe(true);
+    expect(doc.activeElement?.id).toBe("reset-stats");
+    expect(doc.querySelector("[data-count='tiktok']")?.textContent).toBe("7");
+
+    get("#reset-stats").click();
+    // Closing the list drops the question.
+    get("#stats-toggle").click();
+    get("#stats-toggle").click();
+    expect(get("#reset-confirm").hidden).toBe(true);
+
+    get("#reset-stats").click();
+    get("#reset-accept").click();
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(write).toHaveBeenCalledWith(expect.objectContaining({ todayDate: "" }));
+    expect(doc.querySelector("[data-count='tiktok']")?.textContent).toBe("0");
+    expect(doc.documentElement.dataset.hasStats).toBe("false");
+    expect(doc.activeElement?.id).toBe("enabled-toggle");
+  });
+
+  it("offers links to every supported feed away from one", async () => {
+    const dom = loadPopupDom();
+    const openPage = vi.fn(async () => undefined);
+    const store: ExtensionSettingsStore = {
+      read: async () => makeSettings(),
+      write: vi.fn(async () => undefined),
+    };
+
+    await mountPopup({
+      document: dom.window.document,
+      store,
+      readActiveSite: async () => null,
+      openPage,
+    });
+
+    const doc = dom.window.document;
+    expect(doc.querySelector("[data-feeds-heading]")?.textContent).toBe(
+      "Try it: open a feed and let a video play to the end.",
+    );
+    const links = [...doc.querySelectorAll<HTMLAnchorElement>("[data-feed-link]")];
+    const rows = [...doc.querySelectorAll<HTMLElement>("[data-site-stats]")];
+    // Each link must open a page the extension itself calls a feed.
+    expect(links.map((link) => describeSupportedSiteFromUrl(link.href).kind)).toEqual(
+      rows.map((row) => row.dataset.siteStats),
+    );
+    expect(links).toHaveLength(4);
+
+    links[0].click();
+    expect(openPage).toHaveBeenCalledWith(links[0].href, "https://brainrot.test/");
+  });
+
+  it("offers the feeds when the tab lookup fails", async () => {
     const dom = loadPopupDom();
     const store: ExtensionSettingsStore = {
-      read: async () => makeSettings({ theme: "dark" }),
+      read: async () => makeSettings({ theme: "dark", scrollStats: { tiktok: 7 } }),
       write: vi.fn(async () => undefined),
     };
 
@@ -327,11 +358,9 @@ describe("mountPopup", () => {
 
     const doc = dom.window.document;
     expect(doc.documentElement.dataset.siteSupported).toBe("false");
-    expect(doc.querySelector("[data-status-chip]")?.textContent).toBe(
-      "Go to a supported feed to activate Brainrot mode",
-    );
-    expect(doc.querySelector("#theme-toggle")?.getAttribute("aria-label")).toBe(
-      "Switch to light theme",
+    expect(doc.querySelector("[data-status-chip]")?.textContent).toBe("");
+    expect(doc.querySelector("[data-feeds-heading]")?.textContent).toBe(
+      "This tab isn't a feed. Open one:",
     );
   });
 
@@ -400,7 +429,7 @@ describe("mountPopup", () => {
     expect(root.dataset.changelogUnseen).toBe("false");
   });
 
-  it("shows no changelog dot once the installed version was seen", async () => {
+  it("shows no New badge once the installed version was seen", async () => {
     const dom = loadPopupDom();
     const store: ExtensionSettingsStore = {
       read: async () => makeSettings({ changelogSeenVersion: "0.0.0-test" }),
