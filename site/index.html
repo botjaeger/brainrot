@@ -8,7 +8,9 @@
       name="description"
       content="Free, open-source browser extension that moves your YouTube Shorts, TikTok, Instagram Reels and Facebook Reels feed to the next video when one ends. No account, collects nothing."
     />
-    <meta name="theme-color" content="#f7f1e3" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f1e3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17150f" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://botjaeger.github.io/brainrot/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Brainrot" />
@@ -38,12 +40,33 @@
         <a href="#faq">FAQ</a>
         <a href="https://github.com/botjaeger/brainrot">Source</a>
         <a
-          class="btn btn-accent"
+          class="btn btn-accent for-computer"
           data-cta="primary"
           href="https://chromewebstore.google.com/detail/brainrot-auto-scroll-for/epnminblfookppcemedaonmnanembgik"
           >Add to Chrome</a
         >
       </nav>
+      <details class="menu">
+        <summary>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" /></svg
+          >Menu
+        </summary>
+        <nav class="menu-list" aria-label="Main">
+          <a href="#how">How it works</a><a href="#sites">Sites</a><a href="#faq">FAQ</a
+          ><a href="https://github.com/botjaeger/brainrot">Source</a>
+        </nav>
+      </details>
     </header>
 
     <main id="main">
@@ -60,15 +83,26 @@
             When a video ends, Brainrot moves your feed to the next one. YouTube Shorts, TikTok,
             Instagram Reels and Facebook Reels. No taps, no swipes.
           </p>
-          <div class="cta-row">
+          <div class="cta-row for-computer">
             <a
-              class="btn btn-accent btn-lg btn-pop"
+              class="btn btn-accent btn-lg"
               data-cta="primary"
-              data-cta-suffix=" — it's free"
               href="https://chromewebstore.google.com/detail/brainrot-auto-scroll-for/epnminblfookppcemedaonmnanembgik"
+              >Add to Chrome</a
             >
-              <span data-cta-label>Add to Chrome — it's free</span>
-              <svg
+            <a
+              class="btn btn-line btn-lg"
+              data-cta="secondary"
+              href="https://addons.mozilla.org/en-US/firefox/addon/brainrot-auto-scroll/"
+              >Add to Firefox</a
+            >
+          </div>
+          <div class="cta-row for-touch">
+            <a
+              class="btn btn-accent btn-lg"
+              data-share
+              href="mailto:?subject=Brainrot&amp;body=https%3A%2F%2Fbotjaeger.github.io%2Fbrainrot%2F"
+              ><svg
                 aria-hidden="true"
                 width="18"
                 height="18"
@@ -79,15 +113,11 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
-            <a
-              class="link-cta"
-              data-cta="secondary"
-              href="https://addons.mozilla.org/en-US/firefox/addon/brainrot-auto-scroll/"
-              ><span data-cta-label>Get it for Firefox</span></a
+                <path d="M12 15V3M8 7l4-4 4 4" />
+                <path d="M6 11H5v10h14V11h-1" /></svg
+              ><span data-share-label aria-live="polite">Send to my computer</span></a
             >
+            <p class="note">Brainrot runs in Chrome, Edge, Brave and Firefox on a computer.</p>
           </div>
           <ul class="checks">
             <li>
@@ -145,7 +175,6 @@
               <video
                 src="./media/demo.mp4"
                 poster="./media/demo.jpg"
-                autoplay
                 muted
                 loop
                 playsinline
@@ -155,8 +184,8 @@
                 height="285"
               ></video>
               <figcaption>
-                <span>
-                  <svg
+                <span
+                  ><svg
                     aria-hidden="true"
                     width="16"
                     height="16"
@@ -168,18 +197,52 @@
                     stroke-linejoin="round"
                   >
                     <path d="M12 5v14M19 12l-7 7-7-7" /></svg
-                  >Next video starts on its own
-                </span>
-                <span class="progress" aria-hidden="true"><span></span></span>
+                  >Next video starts on its own</span
+                ><button
+                  class="round"
+                  type="button"
+                  data-playback="hero"
+                  aria-label="Pause the recording"
+                  hidden
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path class="icon-pause" d="M8 5v14M16 5v14" />
+                    <path class="icon-play" d="M8 5v14l11-7z" />
+                  </svg>
+                </button>
               </figcaption>
             </figure>
             <div class="mode-card" aria-hidden="true">
               <div class="mode-card-hero">
                 <div>
                   <strong>Brainrot mode</strong>
-                  <span class="mode-card-sub">No taps. No swipes. Just watch.</span>
+                  <span class="mode-card-sub">No taps. No swipes.<br />Just watch.</span>
                 </div>
-                <span class="switch"><span></span></span>
+                <span class="switch"
+                  ><span
+                    ><svg
+                      aria-hidden="true"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M20 6 9 17l-5-5" /></svg></span
+                ></span>
               </div>
               <span class="mode-card-site">
                 <svg
@@ -240,7 +303,25 @@
             <h2 id="demo-heading" class="display h2">
               Recorded <span class="accent">hands-free</span>
             </h2>
-            <p>Each clip runs from one video to the next without a click or a swipe.</p>
+            <div class="demos-side">
+              <p>Each clip runs from one video to the next without a click or a swipe.</p>
+              <button class="btn btn-line" type="button" data-playback="recordings" hidden>
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path class="icon-pause" d="M8 5v14M16 5v14" />
+                  <path class="icon-play" d="M8 5v14l11-7z" /></svg
+                ><span data-playback-label>Pause all</span>
+              </button>
+            </div>
           </div>
           <ul class="demo-grid">
             <li>
@@ -323,40 +404,112 @@
             aria-label="The Brainrot popup: Brainrot mode is switched on, the tab is a YouTube Shorts feed, and the stats list videos watched today and per site"
           >
             <div class="popup-top">
-              <span><img src="./logo.svg" alt="" width="26" height="26" />Brainrot</span>
-              <span class="popup-version" data-version></span>
+              <img src="./logo.svg" alt="" width="32" height="32" /><strong>Brainrot</strong
+              ><span data-version></span>
             </div>
             <div class="popup-hero">
               <div>
-                <strong>Brainrot mode</strong>
-                <span>No taps. No swipes. Just watch.</span>
+                <div><strong>Brainrot mode</strong>No taps. No swipes. Just watch.</div>
+                <span class="switch"
+                  ><span
+                    ><svg
+                      aria-hidden="true"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M20 6 9 17l-5-5" /></svg></span
+                ></span>
               </div>
-              <span class="switch"><span></span></span>
+              <div class="popup-site">
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" /></svg
+                ><span>YouTube Shorts detected</span
+                ><span class="popup-pill"
+                  ><svg
+                    aria-hidden="true"
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" /></svg
+                  >Reload</span
+                >
+              </div>
             </div>
-            <div class="popup-site">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M20 6 9 17l-5-5" /></svg
-              >YouTube Shorts
-            </div>
-            <p class="popup-label">STATS</p>
-            <p class="popup-today"><strong>24</strong> videos today</p>
+            <p class="popup-label">Videos watched</p>
             <div class="popup-rows">
-              <div><span>TikTok</span><span>112 watched</span></div>
+              <div class="popup-today"><strong>32</strong>videos today... nice.</div>
               <div>
-                <span>YouTube Shorts <span class="popup-badge">Active now</span></span
-                ><span>86 watched</span>
+                <svg
+                  class="popup-open"
+                  aria-hidden="true"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m9 6 6 6-6 6" /></svg
+                ><b>All time by site</b><span class="popup-end">2,012</span>
               </div>
-              <div><span>Facebook Reels</span><span>31 watched</span></div>
-              <div><span>Instagram Reels</span><span>9 watched</span></div>
+              <div>
+                <svg class="popup-icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">
+                  <path
+                    d="M20 4.2V16a3.5 3 0 1 1-2-2.71V8.3l-8 1.7v8a3.5 3 0 1 1-2-2.71V6.1a1.5 1.5 0 0 1 1.2-1.47l9-1.9A1.5 1.5 0 0 1 20 4.2z"
+                  /></svg
+                ><span>TikTok</span><span class="popup-end">1,112</span>
+              </div>
+              <div>
+                <svg class="popup-icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">
+                  <path
+                    d="M9 2h6a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4zM9.5 8.4v7.2a.8.8 0 0 0 1.23.67l5.6-3.6a.8.8 0 0 0 0-1.34l-5.6-3.6a.8.8 0 0 0-1.23.67z"
+                  /></svg
+                ><span>YouTube Shorts</span><span class="popup-badge">Active now</span
+                ><span class="popup-end">860</span>
+              </div>
+              <div>
+                <svg class="popup-icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">
+                  <path
+                    d="M9 3.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM9 13c4.2 0 7.5 2.7 7.5 6.2a1.3 1.3 0 0 1-1.3 1.3H2.8a1.3 1.3 0 0 1-1.3-1.3C1.5 15.7 4.8 13 9 13zM15.2 5.1a3.3 3.3 0 1 1 0 5.8 6 6 0 0 0 0-5.8zM16.6 12.9c3.5.1 6 2.5 6 5.5a1.2 1.2 0 0 1-1.2 1.2h-2.9c.2-2.7-.6-5-1.9-6.7z"
+                  /></svg
+                ><span>Facebook Reels</span><span class="popup-end">31</span>
+              </div>
+              <div>
+                <svg class="popup-icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">
+                  <path
+                    d="M9.3 3.5h5.4a2 2 0 0 1 1.7.95L17.3 6H19a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h1.7l.9-1.55a2 2 0 0 1 1.7-.95zM12 8.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zM12 10.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"
+                  /></svg
+                ><span>Instagram Reels</span><span class="popup-end">9</span>
+              </div>
+              <div class="popup-reset">Reset stats</div>
+            </div>
+            <div class="popup-appearance">
+              Appearance<span><b>Auto</b><span>Light</span><span>Dark</span></span>
             </div>
           </div>
         </div>
@@ -456,7 +609,8 @@
                 class="btn btn-accent"
                 data-store="chrome"
                 href="https://chromewebstore.google.com/detail/brainrot-auto-scroll-for/epnminblfookppcemedaonmnanembgik"
-                >Add to Chrome</a
+                ><span class="for-computer">Add to Chrome</span
+                ><span class="for-touch">View in Chrome Web Store</span></a
               >
             </li>
             <li class="browser">
@@ -467,7 +621,8 @@
                 class="btn btn-ink"
                 data-store="firefox"
                 href="https://addons.mozilla.org/en-US/firefox/addon/brainrot-auto-scroll/"
-                >Get it for Firefox</a
+                ><span class="for-computer">Add to Firefox</span
+                ><span class="for-touch">View in Firefox Add-ons</span></a
               >
             </li>
             <li class="browser is-soon">
@@ -484,20 +639,21 @@
         <div class="faq">
           <h2 id="faq-heading" class="display h2">Questions</h2>
           <div class="faq-list">
-            <details>
+            <details open>
               <summary>
-                Does it work in background tabs?<svg
+                <svg
                   aria-hidden="true"
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.2"
+                  stroke-width="2.4"
                   stroke-linecap="round"
+                  stroke-linejoin="round"
                 >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                  <path d="m9 6 6 6-6 6" /></svg
+                >Does it work in background tabs?
               </summary>
               <p>
                 Yes. Switch tabs and the video keeps playing. The feed moves on when you come back.
@@ -505,35 +661,37 @@
             </details>
             <details>
               <summary>
-                Is it free?<svg
+                <svg
                   aria-hidden="true"
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.2"
+                  stroke-width="2.4"
                   stroke-linecap="round"
+                  stroke-linejoin="round"
                 >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                  <path d="m9 6 6 6-6 6" /></svg
+                >Is it free?
               </summary>
               <p>Yes, completely. No account needed.</p>
             </details>
             <details>
               <summary>
-                Will it slow my browser down?<svg
+                <svg
                   aria-hidden="true"
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.2"
+                  stroke-width="2.4"
                   stroke-linecap="round"
+                  stroke-linejoin="round"
                 >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                  <path d="m9 6 6 6-6 6" /></svg
+                >Will it slow my browser down?
               </summary>
               <p>
                 No. It only listens for the end of the video on feed pages and stays idle everywhere
@@ -542,35 +700,37 @@
             </details>
             <details>
               <summary>
-                Safari? Phones?<svg
+                <svg
                   aria-hidden="true"
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.2"
+                  stroke-width="2.4"
                   stroke-linecap="round"
+                  stroke-linejoin="round"
                 >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                  <path d="m9 6 6 6-6 6" /></svg
+                >Safari? Phones?
               </summary>
               <p>Safari is coming. Phones aren't supported: it's a desktop browser extension.</p>
             </details>
             <details>
               <summary>
-                Can I see the code?<svg
+                <svg
                   aria-hidden="true"
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.2"
+                  stroke-width="2.4"
                   stroke-linecap="round"
+                  stroke-linejoin="round"
                 >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
+                  <path d="m9 6 6 6-6 6" /></svg
+                >Can I see the code?
               </summary>
               <p>
                 Yes. Brainrot is open source under the MIT license, on
@@ -635,19 +795,41 @@
           <div class="final-copy">
             <h2 id="final-heading" class="display">Turn on Brainrot mode.</h2>
             <p>Install once. Your feeds take it from there.</p>
-            <div class="cta-row">
+            <div class="cta-row for-computer">
               <a
                 class="btn btn-ink btn-lg"
                 data-cta="primary"
                 href="https://chromewebstore.google.com/detail/brainrot-auto-scroll-for/epnminblfookppcemedaonmnanembgik"
-                ><span data-cta-label>Add to Chrome</span></a
+                >Add to Chrome</a
               >
               <a
-                class="link-cta"
+                class="btn btn-line btn-lg"
                 data-cta="secondary"
                 href="https://addons.mozilla.org/en-US/firefox/addon/brainrot-auto-scroll/"
-                ><span data-cta-label>Get it for Firefox</span></a
+                >Add to Firefox</a
               >
+            </div>
+            <div class="cta-row for-touch">
+              <a
+                class="btn btn-ink btn-lg"
+                data-share
+                href="mailto:?subject=Brainrot&amp;body=https%3A%2F%2Fbotjaeger.github.io%2Fbrainrot%2F"
+                ><svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 15V3M8 7l4-4 4 4" />
+                  <path d="M6 11H5v10h14V11h-1" /></svg
+                ><span data-share-label aria-live="polite">Send to my computer</span></a
+              >
+              <p class="note">Brainrot runs in Chrome, Edge, Brave and Firefox on a computer.</p>
             </div>
           </div>
           <img

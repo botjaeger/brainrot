@@ -17,7 +17,7 @@ const html = (name: string) => readText(`site/${name}.html`);
 // here until it is mapped to the sentence in privacy.html that discloses it.
 const DISCLOSURE: Record<keyof typeof DEFAULT_EXTENSION_SETTINGS, RegExp> = {
   enabled: /whether Brainrot is switched on/,
-  theme: /light or dark theme/,
+  theme: /appearance choice \(auto, light or dark\)/,
   scrollStats: /all-time/,
   todayStats: /for today/,
   todayDate: /today's date/,
@@ -138,6 +138,15 @@ describe("site pages", () => {
       const site = readFileSync(new URL(`../site/${siteFile}`, import.meta.url));
       const shared = readFileSync(new URL(`../assets/${assetFile}`, import.meta.url));
       expect(site.equals(shared), `site/${siteFile} matches assets/${assetFile}`).toBe(true);
+    }
+  });
+
+  it("lets the visitor pause every recording: nothing starts without main.ts", () => {
+    const index = html("index");
+    expect(index).not.toMatch(/\sautoplay\b/);
+    for (const name of ["hero", "recordings"]) {
+      // Hidden until main.ts wires it, so there is never a button that does nothing.
+      expect(index).toMatch(new RegExp(`<button[^>]*data-playback="${name}"[^>]*\\shidden`));
     }
   });
 

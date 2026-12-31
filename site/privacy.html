@@ -8,7 +8,9 @@
       name="description"
       content="Brainrot collects no personal data. What the extension stores on your device, what its permissions are for, and how the website and Google API access are handled."
     />
-    <meta name="theme-color" content="#f7f1e3" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f1e3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17150f" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://botjaeger.github.io/brainrot/privacy.html" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Brainrot" />
@@ -35,10 +37,32 @@
         <a href="./privacy.html" aria-current="page">Privacy</a>
         <a href="./terms.html">Terms</a>
       </nav>
+      <details class="menu">
+        <summary>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" /></svg
+          >Menu
+        </summary>
+        <nav class="menu-list" aria-label="Main">
+          <a href="./">Home</a>
+          <a href="./privacy.html" aria-current="page">Privacy</a>
+          <a href="./terms.html">Terms</a>
+        </nav>
+      </details>
     </header>
 
     <main id="main" class="wrap doc">
-      <p class="eyebrow doc-updated">Last updated 12 October 2026</p>
+      <p class="doc-updated">Last updated December 31, 2026</p>
       <h1 class="display">Privacy Policy</h1>
 
       <div class="doc-summary">
@@ -51,17 +75,33 @@
 
       <div class="doc-layout">
         <nav class="toc" aria-labelledby="toc-heading">
-          <p id="toc-heading" class="eyebrow">On this page</p>
-          <ol>
-            <li><a href="#collects">What it collects</a></li>
-            <li><a href="#stores">What it stores</a></li>
-            <li><a href="#permissions">Permissions</a></li>
-            <li><a href="#website">The website</a></li>
-            <li><a href="#google">Google API access</a></li>
-            <li><a href="#children">Children</a></li>
-            <li><a href="#changes">Changes</a></li>
-            <li><a href="#contact">Contact</a></li>
-          </ol>
+          <details open data-toc>
+            <summary id="toc-heading">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m9 6 6 6-6 6" /></svg
+              ><span class="eyebrow">On this page</span>
+            </summary>
+            <ol>
+              <li><a href="#collects">What it collects</a></li>
+              <li><a href="#stores">What it stores</a></li>
+              <li><a href="#permissions">Permissions</a></li>
+              <li><a href="#website">The website</a></li>
+              <li><a href="#google">Google API access</a></li>
+              <li><a href="#children">Children</a></li>
+              <li><a href="#changes">Changes</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ol>
+          </details>
         </nav>
 
         <div class="doc-body">
@@ -89,7 +129,9 @@
               (<code>storage.local</code>). They never leave your device:
             </p>
             <ul class="rows">
-              <li>whether Brainrot is switched on, and your light or dark theme;</li>
+              <li>
+                whether Brainrot is switched on, and your appearance choice (auto, light or dark);
+              </li>
               <li>
                 how many videos it moved past on each supported site, all-time and for today, plus
                 today's date so the daily count can reset at midnight;
@@ -126,8 +168,8 @@
                 <dd>
                   To show in the popup whether the current tab is a supported feed, to reload open
                   feed tabs after an install or update so the new version takes effect, and to open
-                  the "What's new" page. The tab's address is read on your device and never stored
-                  or sent.
+                  the "What's new" page or a feed you pick in the popup. The tab's address is read
+                  on your device and never stored or sent.
                 </dd>
               </div>
               <div>
